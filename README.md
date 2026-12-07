@@ -1,1 +1,37 @@
-# finanzgame
+# Finanzkanzlei
+
+Eine Wirtschaftssimulation im Browser: Du übernimmst eine kleine Finanzkanzlei in Manhattan und baust sie mit Börsenhandel, Kontakten und Informationen aus. Insidertipps bringen viel Geld, aber die Finanzaufsicht schaut zu.
+
+Spielen: https://lolmann991.github.io/finanzgame/
+
+## Stand: Phase 1, Kern-Schleife
+
+- Börse mit 12 fiktiven Firmen in 6 Branchen, Kurse aus Kennzahlen, Nachrichten und Marktstimmung
+- Pausierbare Echtzeit: 1 Handelstag = 60 Sekunden bei 1x, Tempo 2x und 4x
+- Handel: Kauf, Verkauf, Leerverkauf, Limit, Stop-Loss, Take-Profit, Hebel bis 2x mit Margin Call
+- 20 Kontakte mit Beziehungswert, Vorlieben und Gefallen; Treffen, Tipps erbitten oder kaufen
+- Insider-Tipps mit Glaubwürdigkeit und Ablaufdatum, auch falsche Tipps von Rivalen
+- Verdachtswert 0–100 mit vier Stufen; bei 100 folgt die Anklage
+- Geführte erste Spielwoche, Autosave im Browser, Export und Import als Datei
+
+Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R öffnen die Programme, Esc schließt das oberste Fenster.
+
+## Entwickeln
+
+```bash
+npm install
+npm run dev     # lokaler Server
+npm test        # Tests der Simulation
+npm run build   # baut nach dist/
+```
+
+Aufbau:
+
+- `src/sim/` Simulationskern in reinem TypeScript, ohne Oberfläche und mit festem Zufallsstartwert testbar
+- `src/data/` Firmen, Kontakte und Ereignisse als JSON
+- `src/ui/` Oberfläche in React: Desktop, Fenster und Programme im Monitor
+- `umfrage/` die Umfrage zu Konzept und Technik
+
+Jeder Push nach `main` testet, baut und veröffentlicht das Spiel über GitHub Actions auf GitHub Pages. Dafür muss im Repo unter Settings → Pages die Source „GitHub Actions“ gewählt sein.
+
+Alle Firmen, Personen und Behörden im Spiel sind erfunden.

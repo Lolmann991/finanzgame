@@ -1,0 +1,163 @@
+import { create } from 'zustand';
+import { saveGame } from './save';
+import { newGame } from './sim/setup';
+import { advance } from './sim/tick';
+import type { GameState } from './sim/types';
+import { markTutorial, type TutorialFlag } from './sim/tutorial';
+
+export type AppId = 'market' | 'portfolio' | 'contacts' | 'mail' | 'news' | 'risk' | 'tutorial';
+
+export interface Win {
+  id: AppId;
+  x: number;
+  y: number;
+  z: number;
+}
+
+interface Toast {
+  id: number;
+  text: string;
+  ok: boolean;
+}
+
+interface Store {
+  game: GameState | null;
+  /** Zähler, der bei jeder Änderung am Spiel steigt; der Spielstand selbst wird direkt verändert. */
+  rev: number;
+  windows: Win[];
+  topZ: number;
+  selectedCompany: string;
+  selectedContact: string;
+  selectedMail: string | null;
+  toasts: Toast[];
+  start: (g: GameState) => void;
+  newGame: () => void;
+  quit: () => void;
+  step: () => void;
+  act: <T>(fn: (g: GameState) => T) => T | undefined;
+  open: (id: AppId) => void;
+  close: (id: AppId) => void;
+  toggle: (id: AppId) => void;
+  focus: (id: AppId) => void;
+  move: (id: AppId, x: number, y: number) => void;
+  selectCompany: (id: string) => void;
+  selectContact: (id: string) => void;
+  selectMail: (id: string | null) => void;
+  toast: (text: string, ok?: boolean) => void;
+  tutorial: (flag: TutorialFlag) => void;
+}
+
+export const DEFAULT_POS: Record<AppId, { x: number; y: number }> = {
+  market: { x: 24, y: 16 },
+  portfolio: { x: 120, y: 60 },
+  contacts: { x: 80, y: 40 },
+  mail: { x: 160, y: 30 },
+  news: { x: 200, y: 70 },
+  risk: { x: 260, y: 50 },
+  tutorial: { x: -1, y: 16 },
+};
+
+let toastId = 0;
+
+export const useStore = create<Store>((set, get) => ({
+  game: null,
+  rev: 0,
+  windows: [],
+  topZ: 1,
+  selectedCompany: 'quillon',
+  selectedContact: 'brennan',
+  selectedMail: null,
+  toasts: [],
+
+  start: (g) => {
+    const windows: Win[] = g.tutorial.active && !g.tutorial.finished
+      ? [
+          { id: 'mail', ...DEFAULT_POS.mail, z: 1 },
+          { id: 'tutorial', ...DEFAULT_POS.tutorial, z: 2 },
+        ]
+      : [{ id: 'market', ...DEFAULT_POS.market, z: 1 }];
+    set({ game: g, rev: get().rev + 1, windows, topZ: 3, selectedMail: g.mails[0]?.id ?? null });
+  },
+
+  newGame: () => {
+    const g = newGame();
+    get().start(g);
+    void saveGame(g);
+  },
+
+  quit: () => {
+    const g = get().game;
+    if (g) void saveGame(g);
+    set({ game: null, windows: [] });
+  },
+
+  step: () => {
+    const g = get().game;
+    if (!g || g.paused || g.gameOver) return;
+    const r = advance(g);
+    for (const m of r.messages) get().toast(m, !m.includes('nicht'));
+    if (r.dayEnded || g.gameOver) void saveGame(g);
+    set({ rev: get().rev + 1 });
+  },
+
+  act: (fn) => {
+    const g = get().game;
+    if (!g) return undefined;
+    const out = fn(g);
+    set({ rev: get().rev + 1 });
+    return out;
+  },
+
+  open: (id) => {
+    const { windows, topZ } = get();
+    const w = windows.find((x) => x.id === id);
+    if (w) {
+      set({ windows: windows.map((x) => (x.id === id ? { ...x, z: topZ } : x)), topZ: topZ + 1 });
+    } else {
+      set({ windows: [...windows, { id, ...DEFAULT_POS[id], z: topZ }], topZ: topZ + 1 });
+    }
+    if (id === 'market') get().tutorial('market');
+    if (id === 'risk') get().tutorial('risk');
+  },
+
+  close: (id) => set({ windows: get().windows.filter((w) => w.id !== id) }),
+
+  toggle: (id) => {
+    const { windows, topZ } = get();
+    const w = windows.find((x) => x.id === id);
+    if (w && w.z === topZ - 1) get().close(id);
+    else get().open(id);
+  },
+
+  focus: (id) => {
+    const { windows, topZ } = get();
+    const w = windows.find((x) => x.id === id);
+    if (!w || w.z === topZ - 1) return;
+    set({ windows: windows.map((x) => (x.id === id ? { ...x, z: topZ } : x)), topZ: topZ + 1 });
+  },
+
+  move: (id, x, y) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, x, y } : w)) }),
+
+  selectCompany: (id) => set({ selectedCompany: id }),
+  selectContact: (id) => set({ selectedContact: id }),
+  selectMail: (id) => set({ selectedMail: id }),
+
+  toast: (text, ok = true) => {
+    const t = { id: ++toastId, text, ok };
+    set({ toasts: [...get().toasts.slice(-3), t] });
+    setTimeout(() => set({ toasts: get().toasts.filter((x) => x.id !== t.id) }), 4500);
+  },
+
+  tutorial: (flag) => {
+    const g = get().game;
+    if (!g) return;
+    markTutorial(g, flag);
+    set({ rev: get().rev + 1 });
+  },
+}));
+
+/** Liefert den Spielstand und zeichnet neu, sobald er sich ändert. */
+export function useGame(): GameState {
+  useStore((s) => s.rev);
+  return useStore.getState().game as GameState;
+}

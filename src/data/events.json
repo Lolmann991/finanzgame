@@ -1,0 +1,172 @@
+{
+  "templates": [
+    {
+      "kind": "uebernahme",
+      "sectors": [],
+      "min": 0.15,
+      "max": 0.35,
+      "weight": 2,
+      "pos": [
+        "Übernahmeangebot für {name}: Bieter zahlt hohen Aufschlag",
+        "{name} bestätigt Gespräche über einen Verkauf",
+        "Konzern will {name} schlucken"
+      ],
+      "tipPos": "{name} wird übernommen. Das Angebot liegt deutlich über dem aktuellen Kurs."
+    },
+    {
+      "kind": "gewinnwarnung",
+      "sectors": [],
+      "min": -0.25,
+      "max": -0.12,
+      "weight": 3,
+      "neg": [
+        "{name} senkt die Prognose: Gewinnwarnung schockt Anleger",
+        "{name} verfehlt die eigenen Ziele deutlich",
+        "Einbruch bei {name}: Gewinn bricht ein"
+      ],
+      "tipNeg": "{name} muss bald die Prognose senken. Die internen Zahlen sind schlecht."
+    },
+    {
+      "kind": "zahlen",
+      "sectors": [],
+      "min": 0.05,
+      "max": 0.12,
+      "weight": 3,
+      "pos": [
+        "{name} übertrifft die Erwartungen deutlich",
+        "Rekordquartal bei {name}",
+        "{name} hebt die Jahresprognose an"
+      ],
+      "tipPos": "Die nächsten Zahlen von {name} werden viel besser als erwartet."
+    },
+    {
+      "kind": "zulassung",
+      "sectors": [
+        "pharma"
+      ],
+      "min": 0.2,
+      "max": 0.4,
+      "weight": 2,
+      "pos": [
+        "Behörde lässt neues Medikament von {name} zu",
+        "Durchbruch für {name}: Zulassung erteilt"
+      ],
+      "tipPos": "Die Zulassung für das neue Medikament von {name} kommt durch."
+    },
+    {
+      "kind": "ablehnung",
+      "sectors": [
+        "pharma"
+      ],
+      "min": -0.45,
+      "max": -0.25,
+      "weight": 1.5,
+      "neg": [
+        "Behörde lehnt Wirkstoff von {name} ab",
+        "Studie gescheitert: Rückschlag für {name}"
+      ],
+      "tipNeg": "Die Behörde lehnt das neue Medikament von {name} ab."
+    },
+    {
+      "kind": "staatsauftrag",
+      "sectors": [
+        "bau",
+        "logistik",
+        "energie",
+        "tech"
+      ],
+      "min": 0.08,
+      "max": 0.18,
+      "weight": 2,
+      "pos": [
+        "{name} gewinnt Milliardenauftrag des Staates",
+        "Großer Staatsauftrag geht an {name}"
+      ],
+      "tipPos": "{name} bekommt den großen Staatsauftrag. Die Vergabe ist schon entschieden."
+    },
+    {
+      "kind": "skandal",
+      "sectors": [],
+      "min": -0.3,
+      "max": -0.1,
+      "weight": 1.5,
+      "neg": [
+        "Enthüllung: Schwere Vorwürfe gegen {name}",
+        "Skandal bei {name}: Staatsanwaltschaft ermittelt",
+        "Bilanztricks bei {name}? Bericht sorgt für Aufruhr"
+      ],
+      "tipNeg": "Über {name} erscheint bald eine sehr unangenehme Geschichte."
+    },
+    {
+      "kind": "vorstand",
+      "sectors": [],
+      "min": -0.08,
+      "max": 0.08,
+      "weight": 1,
+      "pos": [
+        "{name} holt Star-Manager an die Spitze",
+        "Neuer Chef für {name}: Anleger jubeln"
+      ],
+      "neg": [
+        "{name}: Vorstandschef überraschend abgelöst",
+        "Machtkampf an der Spitze von {name}"
+      ],
+      "tipPos": "Bei {name} kommt ein neuer, sehr angesehener Chef.",
+      "tipNeg": "Bei {name} fliegt der Chef raus, und es gibt Streit im Vorstand."
+    },
+    {
+      "kind": "zins",
+      "sectors": [],
+      "min": -0.05,
+      "max": 0.04,
+      "weight": 0.7,
+      "pos": [
+        "Notenbank senkt überraschend die Zinsen",
+        "Zinssenkung: Notenbank stützt die Wirtschaft"
+      ],
+      "neg": [
+        "Notenbank erhöht die Zinsen stärker als erwartet",
+        "Zinsschock: Notenbank strafft die Geldpolitik"
+      ],
+      "tipPos": "Die Notenbank wird die Zinsen senken. Das hebt den ganzen Markt.",
+      "tipNeg": "Die Notenbank erhöht die Zinsen. Der ganze Markt wird fallen."
+    }
+  ],
+  "rumors": [
+    "Analysten streiten über die Zukunft von {name}.",
+    "Hedgefonds sollen bei {name} eingestiegen sein, heißt es an der Börse.",
+    "Händler berichten von großen Optionskäufen bei {name}.",
+    "Gerüchte über Streit im Vorstand von {name}.",
+    "Ein Großinvestor soll seinen Anteil an {name} reduziert haben.",
+    "{name} lädt zur Investorenkonferenz nach Boston.",
+    "Anleger rätseln über den Kursverlauf von {name}."
+  ],
+  "flavor": [
+    "Händler erwarten einen ruhigen Handelstag.",
+    "Ölpreis schwankt nach Meldungen über Förderkürzungen.",
+    "Arbeitsmarktdaten fallen gemischt aus.",
+    "Verbraucherstimmung trübt sich leicht ein.",
+    "Wall Street rätselt über den nächsten Schritt der Notenbank.",
+    "Starker Dollar belastet Exporteure.",
+    "Schneesturm legt Teile von Manhattan lahm.",
+    "Neue Regeln für Hochfrequenzhandel in der Diskussion."
+  ],
+  "falseTips": [
+    {
+      "text": "Ich habe gehört, {name} wird bald übernommen. Großer Aufschlag.",
+      "dir": 1
+    },
+    {
+      "text": "Bei {name} kommt eine Gewinnwarnung. Raus da, solange es geht.",
+      "dir": -1
+    },
+    {
+      "text": "Vertrauen Sie mir: {name} bekommt einen Staatsauftrag.",
+      "dir": 1
+    },
+    {
+      "text": "{name} hat ein Problem, über das bald alle schreiben werden.",
+      "dir": -1
+    }
+  ]
+}
