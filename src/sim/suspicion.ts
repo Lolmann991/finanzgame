@@ -1,4 +1,5 @@
 import { addRep, power } from './firm';
+import { startTrial } from './justice';
 import { addMail } from './log';
 import { mandateFor } from './mandates';
 import { staffWitness } from './staff';
@@ -50,7 +51,8 @@ function updateLevel(g: GameState): void {
     );
   }
   g.suspicionLevel = lvl;
-  if (g.suspicion >= 100 && !g.gameOver) g.gameOver = { reason: 'anklage', day: g.day };
+  // Bei 100 wird Anklage erhoben; der Prozess entscheidet über das Ende.
+  if (g.suspicion >= 100 && !g.gameOver && !g.trial) startTrial(g);
 }
 
 /**
@@ -85,6 +87,7 @@ export function checkInsiderTrading(g: GameState, ev: MarketEvent): number {
 }
 
 export function decaySuspicion(g: GameState): void {
+  if (g.trial) return;
   // Eine eigene Compliance-Abteilung räumt schneller auf.
   g.suspicion = Math.max(0, g.suspicion - DAILY_DECAY - 0.6 * Math.min(1, power(g, 'compliance')));
   g.suspicionLevel = levelOf(g.suspicion);

@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { formatShortDate } from '../../sim/calendar';
+import { decide } from '../../sim/incidents';
 import { company } from '../../sim/market';
+import type { Mail as MailT } from '../../sim/types';
 import { useGame, useStore } from '../../store';
 
 export function Mail() {
@@ -22,7 +24,11 @@ export function Mail() {
             <button className={`mail-item ${m.id === sel?.id ? 'sel' : ''} ${m.read ? '' : 'unread'}`} onClick={() => select(m.id)} role="option" aria-selected={m.id === sel?.id}>
               <span className="mi-from">{m.from}</span>
               <span className="mi-date">{formatShortDate(m.day)}</span>
-              <span className="mi-subj">{m.tipId && <i className="tipdot" title="Tipp" />}{m.subject}</span>
+              <span className="mi-subj">
+                {m.tipId && <i className="tipdot" title="Tipp" />}
+                {m.choice && m.choice.chosen === null && <i className="choicedot" title="Wartet auf deine Entscheidung" />}
+                {m.subject}
+              </span>
             </button>
           </li>
         ))}
@@ -36,6 +42,7 @@ export function Mail() {
               <p key={i} className="pre">{p}</p>
             ))}
             {sel.tipId && <TipCard tipId={sel.tipId} />}
+            {sel.choice && <ChoiceCard mail={sel} />}
           </>
         ) : (
           <p className="muted">Keine Mails.</p>
@@ -78,6 +85,44 @@ function TipCard({ tipId }: { tipId: string }) {
           {c.name} in der Börse öffnen
         </button>
       )}
+    </div>
+  );
+}
+
+function ChoiceCard({ mail }: { mail: MailT }) {
+  const g = useGame();
+  const act = useStore((s) => s.act);
+  const toast = useStore((s) => s.toast);
+  const ch = mail.choice!;
+  if (ch.chosen !== null) {
+    return (
+      <div className="choicecard done">
+        <strong>Entschieden: {ch.options[ch.chosen]}</strong>
+        {ch.result && <p className="small pre">{ch.result}</p>}
+      </div>
+    );
+  }
+  const left = ch.until - g.day;
+  return (
+    <div className="choicecard">
+      <div className="tip-head">
+        <strong>Deine Entscheidung</strong>
+        <span className="muted small">{left > 0 ? `noch ${left} ${left === 1 ? 'Tag' : 'Tage'}` : 'heute'}, sonst gilt die letzte Möglichkeit</span>
+      </div>
+      <div className="choice-opts">
+        {ch.options.map((o, i) => (
+          <button
+            key={i}
+            className="btn small"
+            onClick={() => {
+              const r = act((g) => decide(g, mail.id, i));
+              if (r) toast(r, true);
+            }}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

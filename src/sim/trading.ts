@@ -33,7 +33,11 @@ export function grossExposure(g: GameState): number {
   return v;
 }
 
-export const equity = (g: GameState) => g.cash + positionValue(g);
+/** Wert der eigenen Firmenbeteiligungen */
+export const holdingsValue = (g: GameState) => g.ventures.reduce((s, v) => (v.status === 'gekauft' ? s + v.value : s), 0);
+
+/** Eigenkapital: Bargeld, Wertpapiere und Beteiligungen */
+export const equity = (g: GameState) => g.cash + positionValue(g) + holdingsValue(g);
 
 export function buyingPower(g: GameState): number {
   return Math.max(0, equity(g) * MAX_LEVERAGE - grossExposure(g));
@@ -161,7 +165,10 @@ export function dailyCosts(g: GameState): number {
   let cost = stage(g).rent;
   if (g.cash < 0) cost += -g.cash * 0.0003;
   for (const [id, p] of Object.entries(g.positions)) {
-    if (p.qty < 0) cost += -p.qty * company(g, id).price * 0.0002;
+    const c = company(g, id);
+    if (p.qty < 0 && !c.coupon) cost += -p.qty * c.price * 0.0002;
+    // Anleihen zahlen Kupon; wer sie leerverkauft, muss ihn zahlen.
+    if (c.coupon) cost -= (p.qty * c.price * c.coupon) / 250;
   }
   g.cash -= cost;
   return cost;

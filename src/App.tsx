@@ -64,7 +64,7 @@ function StartScreen() {
           Alle Firmen, Personen und Behörden in diesem Spiel sind erfunden. Das Spiel handelt von Insiderhandel, Bestechung und
           Druck auf Menschen. Das ist in der Wirklichkeit illegal und wird im Spiel als solches behandelt.
         </p>
-        <p className="version">Version 0.2 · Phase 2: Kanzlei und Menschen</p>
+        <p className="version">Version 0.3 · Phase 3: Krisen, Rivalen, Justiz</p>
       </div>
     </div>
   );

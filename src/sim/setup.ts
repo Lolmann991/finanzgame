@@ -1,24 +1,31 @@
 import companies from '../data/companies.json';
 import contacts from '../data/contacts.json';
+import instruments from '../data/instruments.json';
 import { TICKS_PER_DAY } from './calendar';
 import { scheduleEvent } from './events';
 import { closeDay, stepPrices } from './market';
 import { between } from './rng';
 import { growthMail, welcomeMail } from './tutorial';
-import type { CompanyDef, ContactDef, GameState } from './types';
+import type { Company, CompanyDef, ContactDef, GameState } from './types';
 import { APPOINTMENTS_PER_DAY } from './contacts';
 import { addProspect } from './investors';
 import { offerMandate } from './mandates';
 import { refreshCandidates } from './staff';
+import { createRivals } from './rivals';
 import { equity } from './trading';
+import { listVenture } from './turnaround';
 
 export const START_CASH = 500_000;
 /** Tage Kursgeschichte, die vor Spielbeginn simuliert werden */
 const HISTORY_DAYS = 120;
 
+/** Name der Person, die die Kanzlei gründet: die Spielfigur */
+const FOUNDERS = ['Alex Harper', 'Sam Whitford', 'Jamie Calloway', 'Robin Ashby', 'Taylor Marsh', 'Drew Kensington'];
+const founder = (seed: number) => FOUNDERS[Math.abs(seed) % FOUNDERS.length];
+
 export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts: { tutorial?: boolean } = {}): GameState {
   const g: GameState = {
-    version: 2,
+    version: 3,
     seed,
     rng: seed,
     day: 0,
@@ -53,13 +60,15 @@ export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts
     investors: [],
     lies: [],
     dialogue: null,
+    crisis: null,
+    seenIncidents: [],
+    rivals: [],
+    ventures: [],
+    trial: null,
+    boss: { name: founder(seed), generation: 1, convictions: 0 },
   };
 
-  g.companies = (companies as CompanyDef[]).map((d) => {
-    const fair = d.eps * d.pe;
-    const price = fair * between(g, 0.85, 1.15);
-    return { ...d, fair, price, open: price, dayTicks: [price], closes: [], analysis: null };
-  });
+  g.companies = [...(companies as CompanyDef[]), ...(instruments as CompanyDef[])].map((d) => makeCompany(g, d));
 
   // Kursgeschichte vorab simulieren, damit Charts von Anfang an etwas zeigen.
   for (let d = 0; d < HISTORY_DAYS; d++) {
@@ -73,6 +82,8 @@ export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts
   scheduleEvent(g, { companyId: 'halvorsen', minDays: 4 });
   for (let i = 0; i < 4; i++) scheduleEvent(g);
 
+  createRivals(g);
+  listVenture(g);
   refreshCandidates(g);
   addProspect(g, 'familie');
   // Ein erster, sauberer Auftrag: braucht einen Analysten
@@ -82,8 +93,24 @@ export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts
 }
 
 /** Hebt einen Spielstand aus Phase 1 auf den aktuellen Stand. */
+function makeCompany(g: GameState, d: CompanyDef): Company {
+  const fair = d.eps * d.pe;
+  const price = fair * (d.asset ? between(g, 0.97, 1.03) : between(g, 0.85, 1.15));
+  return { ...d, fair, price, open: price, dayTicks: [price], closes: [], analysis: null };
+}
+
+/** Hebt einen älteren Spielstand auf den aktuellen Stand. */
 export function migrate(g: GameState): GameState {
   const old = g as unknown as { version: number };
+  // Felder aus Phase 3 zuerst, weil das Kapital jetzt auch Beteiligungen zählt
+  if (old.version < 3) {
+    g.crisis = null;
+    g.seenIncidents = [];
+    g.rivals = [];
+    g.ventures = [];
+    g.trial = null;
+    g.boss = { name: founder(g.seed), generation: 1, convictions: 0 };
+  }
   if (old.version === 1) {
     const eq = equity(g);
     g.firm = { name: 'Harbor Point Capital', stage: 0, repPublic: 10, repShadow: 0, notified: 0 };
@@ -95,10 +122,22 @@ export function migrate(g: GameState): GameState {
     g.investors = [];
     g.lies = [];
     g.dialogue = null;
-    g.version = 2;
+    old.version = 2;
     refreshCandidates(g);
     addProspect(g, 'familie');
     if (g.day >= 4) growthMail(g);
+  }
+  if (old.version === 2) {
+    // Neue Märkte mit eigener Kursgeschichte
+    const added = (instruments as CompanyDef[]).filter((d) => !g.companies.some((c) => c.id === d.id)).map((d) => makeCompany(g, d));
+    g.companies.push(...added);
+    for (let d = 0; d < HISTORY_DAYS; d++) {
+      for (let t = 0; t < TICKS_PER_DAY; t++) stepPrices(g, added);
+      closeDay(g, added);
+    }
+    createRivals(g);
+    listVenture(g);
+    g.version = 3;
   }
   return g;
 }

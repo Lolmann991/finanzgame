@@ -5,11 +5,11 @@ import type { GameState, Role } from './types';
 
 /** Die Stufen der Kanzlei. Aufsteigen kostet einen Umzug und braucht Kapital, Ruf und Personal. */
 export const STAGES = [
-  { name: 'Boutique', office: 'Zwei Räume in der Pearl Street', rent: 1500, staffCap: 2, equity: 0, rep: 0, staff: 0, move: 0 },
-  { name: 'Kanzlei', office: 'Eine Etage in der Water Street', rent: 4000, staffCap: 4, equity: 1_500_000, rep: 25, staff: 2, move: 50_000 },
-  { name: 'Investmenthaus', office: 'Drei Etagen am Broadway', rent: 12_000, staffCap: 7, equity: 8_000_000, rep: 45, staff: 4, move: 250_000 },
-  { name: 'Konzern', office: 'Ein Turm in Midtown', rent: 40_000, staffCap: 11, equity: 40_000_000, rep: 65, staff: 7, move: 1_000_000 },
-  { name: 'Imperium', office: 'Ein eigener Wolkenkratzer an der Park Avenue', rent: 120_000, staffCap: 16, equity: 200_000_000, rep: 80, staff: 10, move: 5_000_000 },
+  { name: 'Boutique', office: 'Zwei Räume in der Pearl Street', rent: 900, staffCap: 2, equity: 0, rep: 0, staff: 0, move: 0 },
+  { name: 'Kanzlei', office: 'Eine Etage in der Water Street', rent: 3000, staffCap: 4, equity: 1_500_000, rep: 25, staff: 2, move: 50_000 },
+  { name: 'Investmenthaus', office: 'Drei Etagen am Broadway', rent: 10_000, staffCap: 7, equity: 8_000_000, rep: 45, staff: 4, move: 250_000 },
+  { name: 'Konzern', office: 'Ein Turm in Midtown', rent: 35_000, staffCap: 11, equity: 40_000_000, rep: 65, staff: 7, move: 1_000_000 },
+  { name: 'Imperium', office: 'Ein eigener Wolkenkratzer an der Park Avenue', rent: 100_000, staffCap: 16, equity: 200_000_000, rep: 80, staff: 10, move: 5_000_000 },
 ] as const;
 
 export const ROLE_LABEL: Record<Role, string> = {

@@ -1,7 +1,10 @@
 // Datentypen des Simulationskerns. Der Kern kennt keine Grafik:
 // alles hier ist reines JSON und lässt sich speichern und testen.
 
-export type Sector = 'energie' | 'pharma' | 'tech' | 'bau' | 'logistik' | 'handel';
+export type Sector = 'energie' | 'pharma' | 'tech' | 'bau' | 'logistik' | 'handel' | 'anleihen' | 'rohstoffe' | 'devisen';
+
+/** Art des Wertpapiers; Ereignisse, Tipps und Mandate betreffen nur Aktien. */
+export type AssetClass = 'aktie' | 'anleihe' | 'rohstoff' | 'waehrung';
 
 export type EventKind =
   | 'uebernahme'
@@ -33,6 +36,18 @@ export interface CompanyDef {
   vol: number;
   ceo: string;
   blurb: string;
+  /** fehlt bei Aktien */
+  asset?: AssetClass;
+  /** jährlicher Kupon bei Anleihen */
+  coupon?: number;
+  /** Reaktion auf Zinsentscheidungen; ersetzt die Branchenempfindlichkeit */
+  rateBeta?: number;
+  /** Reaktion auf die Marktstimmung; Gold steigt bei Angst */
+  sentBeta?: number;
+  /** Nachkommastellen beim Kurs */
+  decimals?: number;
+  /** Einheit für die Anzeige, z. B. Unze */
+  unit?: string;
 }
 
 export interface Company extends CompanyDef {
@@ -145,6 +160,8 @@ export interface Mail {
   body: string;
   read: boolean;
   tipId?: string;
+  /** Entscheidung, die der Spieler in der Mail treffen muss */
+  choice?: { incidentId: string; options: string[]; chosen: number | null; until: number; result?: string };
 }
 
 export interface NewsItem {
@@ -333,8 +350,110 @@ export interface Firm {
   notified: number;
 }
 
+// ---------- Phase 3: Krisen, Rivalen, Turnaround, Justiz ----------
+
+export interface Crisis {
+  id: string;
+  name: string;
+  /** Tag, ab dem sie wirkt; davor gibt es nur Gerüchte */
+  startDay: number;
+  endDay: number;
+  /** danach erholen sich die Kurse teilweise, bis zu diesem Tag */
+  recoverUntil: number;
+  announced: boolean;
+}
+
+export type RivalStyle = 'trader' | 'gentleman' | 'hai';
+
+export interface Rival {
+  id: string;
+  name: string;
+  boss: string;
+  style: RivalStyle;
+  capital: number;
+  /** öffentlicher Ruf 0..100 */
+  rep: number;
+  /** Verdacht der Aufsicht gegen den Rivalen 0..100 */
+  suspicion: number;
+  /** wie feindselig er dir gegenüber ist 0..100 */
+  hostility: number;
+  alive: boolean;
+  /** frühester Tag für die nächste eigene Aktion gegen ihn */
+  cooldown: number;
+  lastMove: string;
+}
+
+export interface Problem {
+  text: string;
+  /** Änderung der Marge, z. B. -0.02 */
+  margin: number;
+  /** Änderung des Umsatzes als Anteil */
+  revenue: number;
+  /** zusätzliche Schulden in Dollar */
+  debt: number;
+  found: boolean;
+}
+
+export type MeasureKind = 'kosten' | 'abbau' | 'vertrieb' | 'schulden' | 'verkauf' | 'management' | 'bilanz';
+
+export interface Venture {
+  id: string;
+  name: string;
+  sector: Sector;
+  blurb: string;
+  status: 'markt' | 'gekauft' | 'verkauft' | 'pleite' | 'weg';
+  /** wahre Zahlen; was der Verkäufer zeigt, steht in reported() */
+  revenue: number;
+  margin: number;
+  /** bestmögliche Marge nach der Sanierung */
+  potential: number;
+  debt: number;
+  askPrice: number;
+  problems: Problem[];
+  dd: 'keine' | 'laeuft' | 'fertig';
+  ddUntil: number;
+  listedUntil: number;
+  offerRejectedDay: number;
+  boughtDay: number;
+  paid: number;
+  /** Stimmung der Belegschaft 0..100 */
+  morale: number;
+  measure: { kind: MeasureKind; endDay: number; success: boolean } | null;
+  newManagement: boolean;
+  cooked: boolean;
+  exitSearchUntil: number;
+  exitOffer: { price: number; until: number; buyer: string } | null;
+  /** Tage in Folge mit negativem Eigenkapital */
+  negDays: number;
+  value: number;
+  values: number[];
+  soldFor: number;
+}
+
+export interface Trial {
+  startDay: number;
+  /** wer angeklagt ist; nach einer Verurteilung führt schon jemand anderes die Kanzlei */
+  accused?: string;
+  /** 0..2: welche Verhandlung als Nächstes kommt */
+  hearing: number;
+  nextDay: number;
+  /** wartet auf die Entscheidung des Spielers */
+  pending: boolean;
+  evidence: number;
+  defense: number;
+  log: string[];
+  cooperated: boolean;
+  verdict: 'offen' | 'freispruch' | 'vergleich' | 'schuldig';
+}
+
+export interface Boss {
+  name: string;
+  generation: number;
+  convictions: number;
+}
+
 export interface GameState {
-  version: 2;
+  version: 3;
   seed: number;
   /** Zustand des Zufallsgenerators */
   rng: number;
@@ -373,4 +492,11 @@ export interface GameState {
   investors: Investor[];
   lies: Lie[];
   dialogue: Dialogue | null;
+  crisis: Crisis | null;
+  /** Ereignisse, die nur einmal kommen sollen */
+  seenIncidents: string[];
+  rivals: Rival[];
+  ventures: Venture[];
+  trial: Trial | null;
+  boss: Boss;
 }

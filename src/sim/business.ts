@@ -3,9 +3,15 @@ import { dailyInvestors } from './investors';
 import { addMail, addNews } from './log';
 import { dailyMandates } from './mandates';
 import { rand } from './rng';
+import { stocks } from './market';
 import { dailyStaff } from './staff';
 import { dailyReputation } from './firm';
 import { growthMail } from './tutorial';
+import { dailyCrisis } from './crises';
+import { dailyIncidents } from './incidents';
+import { dailyTrial } from './justice';
+import { dailyRivals } from './rivals';
+import { dailyVentures } from './turnaround';
 import type { GameState } from './types';
 
 /** Alles, was die Kanzlei am Ende eines Handelstages erledigt. */
@@ -15,6 +21,11 @@ export function dailyBusiness(g: GameState): void {
   dailyMandates(g);
   dailyInvestors(g);
   dailyReputation(g);
+  dailyCrisis(g);
+  dailyIncidents(g);
+  dailyRivals(g);
+  dailyVentures(g);
+  dailyTrial(g);
   if (g.day % 5 === 0) analystMemo(g);
   if (g.day % 20 === 0) monthlyPerformance(g);
   stageReady(g);
@@ -25,7 +36,7 @@ function analystMemo(g: GameState): void {
   const p = power(g, 'analyst');
   if (p <= 0) return;
   const noise = 0.15 * (1 - Math.min(1, p));
-  const ranked = g.companies
+  const ranked = stocks(g)
     .map((c) => ({ c, gap: (c.fair * (1 + (rand(g) - 0.5) * noise)) / c.price - 1 }))
     .sort((a, b) => Math.abs(b.gap) - Math.abs(a.gap));
   const best = ranked[0];
