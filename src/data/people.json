@@ -1,0 +1,38 @@
+{
+  "firstNames": ["Ava", "Marcus", "Elena", "Jordan", "Nadia", "Theo", "Rafael", "Hannah", "Samuel", "Leila", "Owen", "Grace", "Victor", "Imani", "Felix", "Chloe", "Daniel", "Yuki", "Isaac", "Mira", "Caleb", "Sofia", "Elliot", "Zara", "Malik", "Ruth", "Peter", "Noor", "Simon", "Bianca"],
+  "lastNames": ["Kowalski", "Bennett", "Nakamura", "Osei", "Delgado", "Fitzgerald", "Petrov", "Abernathy", "Lindholm", "Castellano", "Wainwright", "Mbeki", "Sorensen", "Halloran", "Varga", "Quinn", "Rosenthal", "Adeyemi", "Marchetti", "Holloway", "Brandt", "Ishikawa", "Mercer", "Novak", "Calloway"],
+  "quirks": [
+    "trinkt nur kalten Kaffee",
+    "kommt immer zehn Minuten zu früh",
+    "zitiert ständig Warren Buffett",
+    "hat drei Telefone und verwechselt sie",
+    "läuft jeden Morgen über die Brooklyn Bridge",
+    "sammelt alte Börsenzeitungen",
+    "spricht vier Sprachen, flucht in allen",
+    "hasst Excel, liebt Taschenrechner",
+    "trägt jeden Tag dieselbe Krawatte",
+    "kennt jeden Türsteher in Midtown",
+    "schläft angeblich nur vier Stunden",
+    "hat ein Foto mit einem Senator auf dem Schreibtisch",
+    "redet mit den Bildschirmen",
+    "führt ein Notizbuch über alle Kollegen",
+    "spielt nachts Online-Poker",
+    "bringt jeden Freitag Bagels mit"
+  ],
+  "investors": [
+    { "name": "Margaret Ellison", "profile": "familie", "bio": "Erbin eines Möbelherstellers aus Connecticut. Will das Familienvermögen erhalten, nicht verspielen." },
+    { "name": "Arthur Pennington", "profile": "familie", "bio": "Führt in dritter Generation eine Druckerei. Misstraut allem, was er nicht versteht." },
+    { "name": "Rosa Delacroix", "profile": "familie", "bio": "Hat die Weingüter ihres Vaters verkauft und sucht einen sicheren Hafen für den Erlös." },
+    { "name": "Harvey Bloom", "profile": "familie", "bio": "Witwer, Stiftungsvorstand, liest jeden Quartalsbericht zweimal." },
+    { "name": "Victor Sandoval", "profile": "immobilien", "bio": "Besitzt halb Queens. Verhandelt laut und erwartet, dass man zurückbrüllt." },
+    { "name": "Lorraine Kessler", "profile": "immobilien", "bio": "Baut Luxustürme am Hudson. Bewundert Härte, verachtet Zögern." },
+    { "name": "Donald Moretti", "profile": "immobilien", "bio": "Parkhäuser, Einkaufszentren, gute Kontakte ins Rathaus." },
+    { "name": "Kyle Brennan-Shaw", "profile": "tech", "bio": "Hat mit 29 eine Bezahl-App verkauft. Sucht die nächste große Wette." },
+    { "name": "Priya Sethi", "profile": "tech", "bio": "Gründerin eines Chipdesigners. Liebt große Visionen und schnelle Entscheidungen." },
+    { "name": "Jonah Wilder", "profile": "tech", "bio": "Krypto-Millionär der ersten Stunde. Langweilt sich schnell." },
+    { "name": "Sheikh Omar Al-Rashid", "profile": "oel", "bio": "Vertritt ein Familienvermögen aus dem Golf. Respektiert Offenheit und Stärke." },
+    { "name": "Boyd Tillman", "profile": "oel", "bio": "Texanischer Ölbaron mit Cowboyhut und Privatjet." },
+    { "name": "Natalia Volkova", "profile": "oel", "bio": "Gas und Pipelines in Osteuropa. Stellt ungern Fragen, verzeiht aber nichts." }
+  ],
+  "privateClients": ["Hollis Family Trust", "Meridian Holdings (Zypern)", "Ein Kunsthändler aus Genf", "Northgate Capital Partners", "Ein Reeder aus Piräus", "Silverline Ventures (Bahamas)"]
+}

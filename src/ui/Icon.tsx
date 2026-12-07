@@ -33,6 +33,30 @@ const PATHS: Record<AppId, React.JSX.Element> = {
       <path d="M12 10v4M12 16.8v.2" />
     </>
   ),
+  firm: (
+    <>
+      <path d="M4 21V8l8-5 8 5v13" />
+      <path d="M9 21v-6h6v6M8 10h.01M12 10h.01M16 10h.01" />
+    </>
+  ),
+  staff: (
+    <>
+      <circle cx="12" cy="7" r="3.5" />
+      <path d="M5 21c.6-4 3.4-6.5 7-6.5s6.4 2.5 7 6.5M10.5 14.6L12 17l1.5-2.4" />
+    </>
+  ),
+  mandates: (
+    <>
+      <path d="M7 3h7l5 5v13H7z" />
+      <path d="M14 3v5h5M10 13h6M10 17h4" />
+    </>
+  ),
+  investors: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M14.8 9.2c-.5-1-1.6-1.6-2.8-1.6-1.6 0-2.8.9-2.8 2.1 0 2.9 5.8 1.6 5.8 4.6 0 1.2-1.3 2.1-3 2.1-1.3 0-2.5-.6-3-1.7M12 6v1.6M12 16.4V18" />
+    </>
+  ),
   tutorial: (
     <>
       <path d="M4 5h16v14H4z" />

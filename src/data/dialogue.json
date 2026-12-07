@@ -1,0 +1,115 @@
+{
+  "open": {
+    "familie": "{first} rührt im Tee. „Ich höre zu. Aber ich habe mein Geld nicht durch Leichtsinn verdient.“",
+    "immobilien": "„Sie haben zehn Minuten. Überzeugen Sie mich.“ {first} schaut dabei aufs Handy.",
+    "tech": "„Okay, erzählen Sie. Was ist Ihr Vorsprung?“ {first} trägt Kapuzenpulli und eine Uhr für 80.000 Dollar.",
+    "oel": "{first} lehnt sich zurück. „Ich habe viele Fonds kommen und gehen sehen. Was bieten Sie?“",
+    "hire": "„Danke für die Einladung. Ich habe mir {firm} angesehen. Was können Sie mir bieten?“",
+    "mandat": "„Wir haben wenig Zeit. Warum sollten wir ausgerechnet Sie beauftragen?“"
+  },
+  "remember": "„Bevor wir anfangen: Letztes Mal haben Sie gesagt: ‚{claim}‘ Das stimmte nicht. Warum sollte ich Ihnen heute glauben?“",
+  "rememberQuiet": "{first} mustert dich länger als nötig. Ihr habt schon einmal verhandelt.",
+  "rumor": "„Man hört, die Finanzaufsicht interessiert sich für Sie. Stimmt das?“",
+  "me": {
+    "pitch": {
+      "fakten": [
+        "Seit dem Start liegt unser Fonds bei {ret}. Alle Zahlen sind geprüft, Sie können jede einzelne sehen.",
+        "Ich verspreche keine Wunder. Jede Position hat einen Stop-Loss, und die Rendite liegt bei {ret}.",
+        "Hier ist unsere Handelshistorie, Tag für Tag. Bilden Sie sich selbst ein Urteil."
+      ],
+      "charme": [
+        "Ehrlich gesagt sitze ich lieber mit Menschen wie Ihnen am Tisch als mit Banken. Sie wissen, was Arbeit bedeutet.",
+        "Ich habe gelesen, was Sie aufgebaut haben. Genau solche Partner suche ich.",
+        "Lassen Sie uns das Geschäftliche kurz halten. Der Wein hier ist zu gut für lange Tabellen."
+      ],
+      "bluff": [
+        "Letztes Jahr haben wir {claim} gemacht. Das steht nur noch nirgends offiziell.",
+        "Unter uns: Wir sehen Dinge früher als alle anderen. {claim} im Jahr sind konservativ gerechnet.",
+        "Zwei große Family Offices sind schon dabei. Bei {claim} Rendite reden die über keine Alternativen mehr."
+      ],
+      "druck": [
+        "Ich nehme in diesem Quartal nur noch zwei Investoren auf. Entscheiden Sie sich heute.",
+        "Sie können Ihr Geld weiter bei einer Bank für zwei Prozent parken. Oder Sie steigen jetzt ein.",
+        "Ich habe nächste Woche drei andere Termine. Danach ist die Tür zu."
+      ],
+      "angebot": [
+        "Ich verspreche Ihnen {promise} im Jahr. Darunter gehe ich nicht.",
+        "Für Sie lege ich die Latte höher: {promise} Zielrendite, schriftlich.",
+        "Sagen wir {promise} im Jahr. Wenn ich das nicht schaffe, reden wir über die Provision."
+      ]
+    },
+    "hire": {
+      "fakten": [
+        "Wir sind klein, aber wir wachsen. {firm} steht bei {ret}, und du wärst von Anfang an dabei.",
+        "Das Gehalt liegt bei {salary} am Tag, dazu Boni, wenn die Zahlen stimmen. So einfach ist das.",
+        "Ich brauche jemanden mit deinem Profil. Hier sind die Aufgaben, hier sind die Zahlen."
+      ],
+      "charme": [
+        "Dein Ruf eilt dir voraus. Ich will nicht irgendwen, ich will dich.",
+        "Bei uns wartet niemand im Großraumbüro auf die Beförderung. Hier zählst du.",
+        "Komm, lass uns das bei einem Drink besprechen. Ich glaube, wir verstehen uns."
+      ],
+      "bluff": [
+        "In einem Monat gibt es einen ordentlichen Bonus, darauf hast du mein Wort.",
+        "Spätestens in vier Wochen bekommst du eine Prämie, die sich sehen lassen kann.",
+        "Wir stehen kurz vor einem riesigen Deal. Wer jetzt einsteigt, ist in einem Monat am Bonus beteiligt."
+      ],
+      "druck": [
+        "Für dieses Gehalt stehen andere Schlange. Ich brauche heute eine Antwort.",
+        "Dein letzter Arbeitgeber wollte dich nicht halten. Überleg dir, wie viele Angebote noch kommen.",
+        "Ja oder nein. Für lange Verhandlungen habe ich keine Zeit."
+      ],
+      "angebot": [
+        "Ich lege etwas drauf: {salary} am Tag.",
+        "Sagen wir {salary} pro Tag. Das ist mehr als fair.",
+        "Gut, {salary} am Tag. Aber dafür will ich vollen Einsatz."
+      ]
+    },
+    "mandat": {
+      "fakten": [
+        "Wir haben uns den Fall genau angesehen. Hier ist unser Vorgehen, Schritt für Schritt.",
+        "Unser Ruf ist sauber, unsere Analysen sind gründlich. Das Honorar entspricht der Arbeit.",
+        "Ich zeige Ihnen, wie wir in vergleichbaren Fällen gearbeitet haben."
+      ],
+      "charme": [
+        "Ihr Haus hat einen Namen in dieser Stadt. Ich möchte dazu beitragen, dass das so bleibt.",
+        "Ich bewundere, wie Sie Ihr Unternehmen durch die letzten Jahre geführt haben.",
+        "Bevor wir über Zahlen reden: Wie war eigentlich der Urlaub in den Hamptons?"
+      ],
+      "bluff": [
+        "Wir haben schon ein Dutzend solcher Fälle betreut, darunter zwei der größten Deals des Jahres.",
+        "Drei Vorstände aus dem S&P 500 lassen sich von uns beraten. Namen darf ich leider nicht nennen.",
+        "Ich habe die große Sanierung in Pittsburgh geleitet. Sie haben sicher davon gehört."
+      ],
+      "druck": [
+        "Wenn Sie zögern, rufe ich Ihre Konkurrenz an. Die warten nur darauf.",
+        "Ohne uns wird das teuer für Sie. Das wissen wir beide.",
+        "Mein Honorar steht. Entweder Sie wollen die Besten oder nicht."
+      ],
+      "angebot": [
+        "Ich komme Ihnen entgegen: {fee} Honorar.",
+        "Gut, sagen wir {fee}. Das ist mein letztes Wort.",
+        "Für einen ersten gemeinsamen Auftrag: {fee}."
+      ]
+    }
+  },
+  "react": {
+    "great": ["„Das gefällt mir.“", "{first} nickt langsam. „Weiter.“", "„Jetzt reden wir.“", "Ein kurzes Lächeln. „Das klingt gut.“"],
+    "good": ["„Hm. Nicht schlecht.“", "„Ich höre.“", "{first} macht sich eine Notiz.", "„Mag sein.“"],
+    "flat": ["„Das sagen alle.“", "{first} wirkt unbeeindruckt.", "„Und weiter?“"],
+    "bad": ["„Das gefällt mir gar nicht.“", "{first} verschränkt die Arme.", "„So redet man nicht mit mir.“", "Eisiges Schweigen."],
+    "caught": ["„Das glaube ich Ihnen nicht. Das lässt sich in fünf Minuten prüfen.“", "{first} lacht kurz auf. „Netter Versuch.“", "„Sie halten mich für dumm, oder?“"]
+  },
+  "close": {
+    "zusage": {
+      "pitch": "„Gut. Mein Büro meldet sich wegen der Überweisung.“",
+      "hire": "„Abgemacht. Ich fange morgen an.“",
+      "mandat": "„Einverstanden. Der Vertrag kommt heute noch.“"
+    },
+    "absage": {
+      "pitch": "„Danke für Ihre Zeit. Ich glaube, das passt nicht.“",
+      "hire": "„Ich nehme wohl ein anderes Angebot an.“",
+      "mandat": "„Wir sehen uns anderweitig um.“"
+    }
+  }
+}

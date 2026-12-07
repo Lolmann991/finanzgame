@@ -169,8 +169,172 @@ export interface Tutorial {
   finished: boolean;
 }
 
+// ---------- Phase 2: Kanzlei, Personal, Mandate, Investoren, Gespräche ----------
+
+export type Role = 'trader' | 'analyst' | 'networker' | 'restructurer' | 'lawyer' | 'compliance';
+
+export type Trait = 'ehrgeizig' | 'loyal' | 'gierig' | 'gewissenhaft' | 'redselig' | 'abgebrueht';
+
+export interface Person {
+  id: string;
+  name: string;
+  role: Role;
+  /** 0..100 */
+  skill: number;
+  /** Gehalt pro Tag */
+  salary: number;
+  trait: Trait;
+  quirk: string;
+}
+
+export interface Employee extends Person {
+  /** 0..100; unter 20 droht Kündigung oder Schlimmeres */
+  loyalty: number;
+  hiredDay: number;
+  lastBonusDay: number;
+  /** weiß von krummen Geschäften */
+  knowsSecrets: boolean;
+}
+
+export interface Candidate extends Person {
+  /** gefordertes Gehalt pro Tag */
+  asks: number;
+  untilDay: number;
+  /** nach einem gescheiterten Gespräch nicht mehr verfügbar */
+  refused: boolean;
+}
+
+export type MandateKind = 'beratung' | 'sanierung' | 'gutachten' | 'schatten';
+
+export type MandateStatus = 'angebot' | 'aktiv' | 'erfolg' | 'gescheitert' | 'abgelehnt' | 'verfallen';
+
+export interface Mandate {
+  id: string;
+  kind: MandateKind;
+  /** Auftraggeber (Firma aus dem Markt oder Privatperson) */
+  client: string;
+  clientCompanyId: string | null;
+  /** Firma, um die es geht */
+  companyId: string | null;
+  fee: number;
+  /** Laufzeit in Tagen nach Annahme */
+  days: number;
+  offerUntil: number;
+  startDay: number;
+  dueDay: number;
+  status: MandateStatus;
+  /** zugehöriges Marktereignis, das der Spieler vorab kennt */
+  eventId: string | null;
+  /** Gründe für einen Interessenkonflikt bei Annahme */
+  conflicts: string[];
+  /** Lügen im Gespräch über Erfahrung */
+  bluffed: boolean;
+  summary: string;
+}
+
+export type InvestorProfile = 'familie' | 'immobilien' | 'tech' | 'oel';
+
+export interface Investor {
+  id: string;
+  name: string;
+  profile: InvestorProfile;
+  bio: string;
+  /** erwartete Jahresrendite */
+  minReturn: number;
+  /** was der Spieler versprochen hat */
+  promised: number;
+  /** Vermögen, das er höchstens anlegen würde */
+  wealth: number;
+  status: 'interessent' | 'investiert' | 'abgezogen' | 'abgesagt';
+  /** Fondsanteile */
+  units: number;
+  /** insgesamt eingezahlt */
+  deposited: number;
+  /** Höchststand für die Erfolgsprovision */
+  hwm: number;
+  joinedDay: number;
+  lastReportDay: number;
+  /** 0..100 */
+  trust: number;
+  /** Berichte mit zu schwacher Rendite, bis er abzieht */
+  patience: number;
+  /** frühester Tag für den nächsten Pitch nach einer Absage */
+  retryDay: number;
+}
+
+export interface Fund {
+  /** alle Anteile; Anteilswert = Eigenkapital / units */
+  units: number;
+  /** Anteile des Spielers */
+  playerUnits: number;
+  /** Summe der eingenommenen Erfolgsprovisionen */
+  feesEarned: number;
+  /** Anteilswert beim letzten Monatsabschluss */
+  mark: number;
+}
+
+export type LieKind = 'rendite' | 'referenz' | 'versprechen';
+
+export interface Lie {
+  id: string;
+  day: number;
+  targetKind: 'investor' | 'staff' | 'client';
+  targetId: string;
+  targetName: string;
+  kind: LieKind;
+  claim: string;
+  /** behauptete Rendite bei kind = rendite */
+  value: number;
+  /** spätestens bis dahin muss ein Versprechen eingelöst sein */
+  dueDay: number;
+  exposed: boolean;
+  resolved: boolean;
+}
+
+export type Answer = 'fakten' | 'charme' | 'bluff' | 'druck' | 'angebot';
+
+export type DialogueKind = 'pitch' | 'hire' | 'mandat';
+
+export interface DialogueLine {
+  who: 'me' | 'them' | 'note';
+  text: string;
+}
+
+export interface Dialogue {
+  kind: DialogueKind;
+  targetId: string;
+  name: string;
+  subtitle: string;
+  round: number;
+  maxRounds: number;
+  /** Verhandlungsbalken 0..100 */
+  bar: number;
+  /** ab hier sagt das Gegenüber zu */
+  threshold: number;
+  log: DialogueLine[];
+  last: Answer | null;
+  /** Konditionen, die das Gespräch verändert: Rendite, Gehalt oder Honorar */
+  terms: number;
+  lies: number;
+  /** vorbereitete Antworten der aktuellen Runde */
+  options: { answer: Answer; text: string; value?: number }[];
+  result: 'offen' | 'zusage' | 'absage';
+}
+
+export interface Firm {
+  name: string;
+  /** 0 Boutique … 4 Imperium */
+  stage: number;
+  /** öffentlicher Ruf 0..100 */
+  repPublic: number;
+  /** Ruf im Hinterzimmer 0..100 */
+  repShadow: number;
+  /** höchste Stufe, für die schon eine Aufstiegsnachricht kam */
+  notified: number;
+}
+
 export interface GameState {
-  version: 1;
+  version: 2;
   seed: number;
   /** Zustand des Zufallsgenerators */
   rng: number;
@@ -201,4 +365,12 @@ export interface GameState {
   gameOver: { reason: 'bankrott' | 'anklage'; day: number } | null;
   nextId: number;
   startCash: number;
+  firm: Firm;
+  fund: Fund;
+  staff: Employee[];
+  candidates: Candidate[];
+  mandates: Mandate[];
+  investors: Investor[];
+  lies: Lie[];
+  dialogue: Dialogue | null;
 }

@@ -1,4 +1,7 @@
+import { addRep, power } from './firm';
 import { addMail } from './log';
+import { mandateFor } from './mandates';
+import { staffWitness } from './staff';
 import { clamp } from './rng';
 import type { GameState, MarketEvent } from './types';
 
@@ -24,7 +27,9 @@ export function levelOf(s: number): number {
   return lvl;
 }
 
+/** Erhöht oder senkt den Verdacht. Ein Anwalt im Team dämpft jeden Anstieg. */
 export function addSuspicion(g: GameState, amount: number): void {
+  if (amount > 0) amount *= 1 - 0.3 * Math.min(1, power(g, 'lawyer'));
   g.suspicion = clamp(g.suspicion + amount, 0, 100);
   updateLevel(g);
 }
@@ -63,24 +68,36 @@ export function checkInsiderTrading(g: GameState, ev: MarketEvent): number {
   }
   if (aligned < 10000) return 0;
   const hadTip = g.tips.some((t) => t.eventId === ev.id);
+  // Wer über ein Mandat eingeweiht war, steht ganz oben auf der Liste.
+  const viaMandate = !!mandateFor(g, ev.id);
   const recentHits = g.hits.filter((h) => g.day - h.day <= 20).length;
   const base = 3 + 10 * Math.log10(aligned / 10000);
-  const amount = Math.min(40, base * (hadTip ? 1.6 : 0.7) + recentHits * 4);
-  g.hits.unshift({ day: g.day, companyId: ev.companyId, amount, reason: `Trades vor der Meldung „${ev.headline}“` });
+  const amount = Math.min(45, base * (viaMandate ? 2.2 : hadTip ? 1.6 : 0.7) + recentHits * 4);
+  const reason = viaMandate ? `Handel trotz eigenem Mandat vor „${ev.headline}“` : `Trades vor der Meldung „${ev.headline}“`;
+  g.hits.unshift({ day: g.day, companyId: ev.companyId, amount, reason });
+  if (hadTip || viaMandate) {
+    staffWitness(g, viaMandate ? 2 : 1);
+    addRep(g, 0, 2);
+  }
   if (g.hits.length > 50) g.hits.length = 50;
   addSuspicion(g, amount);
   return amount;
 }
 
 export function decaySuspicion(g: GameState): void {
-  g.suspicion = Math.max(0, g.suspicion - DAILY_DECAY);
+  // Eine eigene Compliance-Abteilung räumt schneller auf.
+  g.suspicion = Math.max(0, g.suspicion - DAILY_DECAY - 0.6 * Math.min(1, power(g, 'compliance')));
   g.suspicionLevel = levelOf(g.suspicion);
 }
 
+/** Externe Anwälte werden günstiger, wenn ein eigener Anwalt vorarbeitet. */
+export const lawyerCost = (g: GameState) => Math.round(LAWYER_COST * (1 - 0.4 * Math.min(1, power(g, 'lawyer'))));
+
 export function hireLawyer(g: GameState): { ok: boolean; msg: string } {
   if (g.day < g.lawyerReadyDay) return { ok: false, msg: `Die Anwälte sind erst wieder ab Tag ${g.lawyerReadyDay + 1} verfügbar.` };
-  if (g.cash < LAWYER_COST) return { ok: false, msg: 'Nicht genug Geld für die Anwälte.' };
-  g.cash -= LAWYER_COST;
+  const cost = lawyerCost(g);
+  if (g.cash < cost) return { ok: false, msg: 'Nicht genug Geld für die Anwälte.' };
+  g.cash -= cost;
   g.lawyerReadyDay = g.day + LAWYER_COOLDOWN;
   g.suspicion = Math.max(0, g.suspicion - LAWYER_RELIEF);
   g.suspicionLevel = levelOf(g.suspicion);

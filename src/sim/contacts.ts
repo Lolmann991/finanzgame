@@ -1,3 +1,4 @@
+import { addRep, power } from './firm';
 import { addMail } from './log';
 import { company } from './market';
 import { clamp, intBetween, newId, pick, rand } from './rng';
@@ -14,6 +15,9 @@ export const ACTIVITIES: Record<Activity, { label: string; cost: number; line: s
 
 /** Termine pro Tag */
 export const APPOINTMENTS_PER_DAY = 2;
+/** Netzwerker im Team schaffen zusätzliche Termine. */
+export const appointmentsPerDay = (g: GameState) => APPOINTMENTS_PER_DAY + Math.floor(Math.min(1.5, power(g, 'networker')) * 1.4);
+
 /** Mindestbeziehung, um um einen Tipp zu bitten */
 export const TIP_MIN_RELATIONSHIP = 35;
 /** Mindestbeziehung, um Informationen zu kaufen */
@@ -52,7 +56,7 @@ export function meet(g: GameState, id: string, activity: Activity): ContactResul
   g.appointmentsLeft -= 1;
   c.lastMet = g.day;
   const liked = c.likes === activity;
-  const gain = (4 + (liked ? 10 : 0) + rand(g) * 3) * (1 - c.relationship / 150);
+  const gain = (4 + (liked ? 10 : 0) + rand(g) * 3) * (1 - c.relationship / 150) * (1 + 0.4 * Math.min(1, power(g, 'networker')));
   c.relationship = clamp(c.relationship + gain, 0, 100);
   const firstTime = !c.likesKnown;
   c.likesKnown = true;
@@ -122,7 +126,8 @@ export function askTip(g: GameState, id: string): ContactResult {
   // Der allererste Tipp klappt immer, damit die Einführung funktioniert.
   const firstEver = g.tips.every((t) => t.contactId === null);
 
-  if (!firstEver && rand(g) > c.relationship / 100 + 0.4) {
+  // Wer im Hinterzimmer einen Namen hat, bekommt eher eine Antwort.
+  if (!firstEver && rand(g) > c.relationship / 100 + 0.4 + g.firm.repShadow / 250) {
     c.relationship = clamp(c.relationship - 4, 0, 100);
     return { ok: false, msg: `${c.name} weicht aus: „Darüber kann ich nicht reden.“ Die Beziehung leidet etwas.` };
   }
@@ -139,6 +144,7 @@ export function askTip(g: GameState, id: string): ContactResult {
   c.favors -= 1;
   c.relationship = clamp(c.relationship - 2, 0, 100);
   const tip = makeTip(g, c, pick(g, events), false);
+  addRep(g, 0, 0.5);
   return { ok: true, msg: `${c.name} hat dir etwas verraten. Du schuldest jetzt einen Gefallen.`, tip };
 }
 
@@ -153,6 +159,7 @@ export function buyInfo(g: GameState, id: string): ContactResult {
   c.lastAsked = g.day;
   g.cash -= c.price;
   addSuspicion(g, 4 * (1.5 - c.discretion));
+  addRep(g, 0, 1.5);
   const events = knownEvents(g, c);
   if (events.length === 0 || rand(g) > c.reliability) {
     if (events.length === 0 && rand(g) < 0.6) {
@@ -169,11 +176,15 @@ export function buyInfo(g: GameState, id: string): ContactResult {
 /** Legal: eigene Bilanzanalyse schätzt den fairen Wert, mit etwas Unschärfe. */
 export const ANALYSIS_COST = 5000;
 
+/** Eigene Analysten machen die Analyse günstiger und genauer. */
+export const analysisCost = (g: GameState) => Math.round(ANALYSIS_COST * (1 - 0.6 * Math.min(1, power(g, 'analyst'))));
+
 export function analyse(g: GameState, companyId: string): ContactResult {
-  if (g.cash < ANALYSIS_COST) return { ok: false, msg: 'Dafür fehlt das Geld.' };
-  g.cash -= ANALYSIS_COST;
+  const cost = analysisCost(g);
+  if (g.cash < cost) return { ok: false, msg: 'Dafür fehlt das Geld.' };
+  g.cash -= cost;
   const c = company(g, companyId);
-  const noise = 1 + (rand(g) - 0.5) * 0.16;
+  const noise = 1 + (rand(g) - 0.5) * 0.16 * (1 - 0.6 * Math.min(1, power(g, 'analyst')));
   c.analysis = { day: g.day, value: c.fair * noise };
   return { ok: true, msg: `Bilanzanalyse für ${c.name} fertig: fairer Wert etwa ${c.analysis.value.toFixed(2)} $.` };
 }

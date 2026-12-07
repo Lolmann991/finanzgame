@@ -33,12 +33,16 @@ export const KIND_LABEL: Record<EventKind, string> = {
 };
 
 /** Plant ein künftiges Ereignis. Es wird erst nach 3 bis 12 Tagen öffentlich. */
-export function scheduleEvent(g: GameState, opts: { companyId?: string; kind?: EventKind; minDays?: number } = {}): MarketEvent | null {
+export function scheduleEvent(
+  g: GameState,
+  opts: { companyId?: string; kind?: EventKind; minDays?: number; days?: number; sign?: 1 | -1; scale?: number } = {},
+): MarketEvent | null {
   let target: Company | null = opts.companyId ? company(g, opts.companyId) : pick(g, g.companies);
   const fits = TEMPLATES.filter(
     (t) =>
       (!opts.kind || t.kind === opts.kind) &&
       !(opts.companyId && t.kind === 'zins') &&
+      (!opts.sign || (opts.sign > 0 ? t.max > 0 : t.min < 0)) &&
       (t.kind === 'zins' || t.sectors.length === 0 || t.sectors.includes(target!.sector)),
   );
   if (fits.length === 0) return null;
@@ -51,6 +55,8 @@ export function scheduleEvent(g: GameState, opts: { companyId?: string; kind?: E
   }
 
   let impact = between(g, tpl.min, tpl.max);
+  if (opts.sign) impact = opts.sign * Math.abs(impact);
+  impact *= opts.scale ?? 1;
   if (Math.abs(impact) < 0.02) impact = impact < 0 ? -0.02 : 0.02;
   const name = target ? target.name : '';
   const headlines = impact >= 0 ? tpl.pos : tpl.neg;
@@ -62,7 +68,7 @@ export function scheduleEvent(g: GameState, opts: { companyId?: string; kind?: E
     companyId: target ? target.id : null,
     impact,
     createdDay: g.day,
-    publishDay: g.day + intBetween(g, minDays, minDays + 9),
+    publishDay: opts.days !== undefined ? g.day + opts.days : g.day + intBetween(g, minDays, minDays + 9),
     publishTick: intBetween(g, 2, TICKS_PER_DAY - 5),
     headline: fill(pick(g, headlines ?? ['{name} sorgt für Schlagzeilen']), name),
     tipText: fill(tipText, name),

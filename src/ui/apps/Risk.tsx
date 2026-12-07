@@ -1,7 +1,7 @@
 import { formatShortDate } from '../../sim/calendar';
 import { money } from '../../sim/format';
 import { company } from '../../sim/market';
-import { LAWYER_COST, LAWYER_RELIEF, LEVELS, hireLawyer } from '../../sim/suspicion';
+import { LAWYER_RELIEF, LEVELS, hireLawyer, lawyerCost } from '../../sim/suspicion';
 import { useGame, useStore } from '../../store';
 
 export function Risk() {
@@ -41,13 +41,13 @@ export function Risk() {
       <div className="row wrap">
         <button
           className="btn"
-          disabled={g.day < g.lawyerReadyDay || g.cash < LAWYER_COST}
+          disabled={g.day < g.lawyerReadyDay || g.cash < lawyerCost(g)}
           onClick={() => {
             const r = act((g) => hireLawyer(g))!;
             toast(r.msg, r.ok);
           }}
         >
-          Anwälte einschalten ({money(LAWYER_COST)}, −{LAWYER_RELIEF})
+          Anwälte einschalten ({money(lawyerCost(g))}, −{LAWYER_RELIEF})
         </button>
         {g.day < g.lawyerReadyDay && <span className="muted small">wieder verfügbar am {formatShortDate(g.lawyerReadyDay)}</span>}
       </div>

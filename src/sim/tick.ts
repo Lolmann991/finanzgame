@@ -1,5 +1,6 @@
 import { TICKS_PER_DAY } from './calendar';
-import { APPOINTMENTS_PER_DAY } from './contacts';
+import { dailyBusiness } from './business';
+import { appointmentsPerDay } from './contacts';
 import { dailyEvents, expireTips, publishDue } from './events';
 import { addNews } from './log';
 import { closeDay, stepPrices } from './market';
@@ -26,10 +27,11 @@ export function advance(g: GameState): TickResult {
   if (g.tick >= TICKS_PER_DAY) {
     closeDay(g);
     dailyCosts(g);
+    dailyBusiness(g);
     decaySuspicion(g);
     g.day += 1;
     g.tick = 0;
-    g.appointmentsLeft = APPOINTMENTS_PER_DAY;
+    g.appointmentsLeft = appointmentsPerDay(g);
     dailyEvents(g);
     expireTips(g);
     if (g.day % 5 === 0) addNews(g, 'Neue Handelswoche an der Wall Street.', null, 0);

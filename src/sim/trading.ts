@@ -1,3 +1,4 @@
+import { power, stage } from './firm';
 import { addMail } from './log';
 import { company, marketCap } from './market';
 import { newId } from './rng';
@@ -38,8 +39,10 @@ export function buyingPower(g: GameState): number {
   return Math.max(0, equity(g) * MAX_LEVERAGE - grossExposure(g));
 }
 
-export function fee(notional: number): number {
-  return Math.max(MIN_FEE, Math.abs(notional) * FEE_RATE);
+/** Gebühr einer Order; ein Trader im Team verhandelt bessere Konditionen. */
+export function fee(notional: number, g?: GameState): number {
+  const discount = g ? 1 - 0.35 * Math.min(1, power(g, 'trader')) : 1;
+  return Math.max(MIN_FEE, Math.abs(notional) * FEE_RATE * discount);
 }
 
 /**
@@ -54,7 +57,9 @@ export function execute(g: GameState, companyId: string, qty: number, reason = '
   const pos = g.positions[companyId] ?? { qty: 0, avg: 0 };
   const sign = Math.sign(qty);
 
-  const impact = Math.min(0.05, (Math.abs(qty) * c.price) / marketCap(c) * IMPACT_FACTOR);
+  // Ein Trader stückelt große Orders geschickt und bewegt den Kurs weniger.
+  const skill = 1 - 0.3 * Math.min(1, power(g, 'trader'));
+  const impact = Math.min(0.05, ((Math.abs(qty) * c.price) / marketCap(c)) * IMPACT_FACTOR * skill);
   const execPrice = c.price * (1 + sign * impact);
   const notional = qty * execPrice;
 
@@ -65,7 +70,7 @@ export function execute(g: GameState, companyId: string, qty: number, reason = '
     return { ok: false, msg: `Nicht genug Kaufkraft. Verfügbar: ${Math.floor(buyingPower(g)).toLocaleString('de-DE')} $.` };
   }
 
-  g.cash -= notional + fee(notional);
+  g.cash -= notional + fee(notional, g);
   if (newQty === 0) {
     delete g.positions[companyId];
   } else if (pos.qty === 0 || Math.sign(newQty) !== Math.sign(pos.qty)) {
@@ -151,11 +156,9 @@ export function checkMargin(g: GameState): boolean {
   return true;
 }
 
-/** Tageskosten: Büromiete, Zinsen auf geliehenes Geld, Leihgebühr für Leerverkäufe. */
-export const OFFICE_RENT = 1500;
-
+/** Tageskosten: Büromiete je nach Kanzleistufe, Zinsen auf geliehenes Geld, Leihgebühr für Leerverkäufe. */
 export function dailyCosts(g: GameState): number {
-  let cost = OFFICE_RENT;
+  let cost = stage(g).rent;
   if (g.cash < 0) cost += -g.cash * 0.0003;
   for (const [id, p] of Object.entries(g.positions)) {
     if (p.qty < 0) cost += -p.qty * company(g, id).price * 0.0002;

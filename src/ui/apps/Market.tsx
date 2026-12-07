@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ANALYSIS_COST, analyse } from '../../sim/contacts';
+import { analyse, analysisCost } from '../../sim/contacts';
 import { bigMoney, money, num, pct, price } from '../../sim/format';
 import { company, dayChange, marketCap } from '../../sim/market';
 import { buyingPower, execute, fee, placeOrder } from '../../sim/trading';
@@ -139,7 +139,7 @@ function CompanyDetail() {
               toast(r.msg, r.ok);
             }}
           >
-            Bilanzanalyse ({money(ANALYSIS_COST)})
+            Bilanzanalyse ({money(analysisCost(g))})
           </button>
         </div>
 
@@ -180,7 +180,7 @@ function CompanyDetail() {
             <button type="button" className="chip" onClick={() => setQty(String(Math.max(0, maxBuy)))}>Max</button>
           </div>
           <p className="muted small">
-            Wert {money(notional)} · Gebühr {money(fee(notional))} · Kaufkraft {money(bp)}
+            Wert {money(notional)} · Gebühr {money(fee(notional, g))} · Kaufkraft {money(bp)}
           </p>
           <div className="row">
             <button type="button" className="btn buy" onClick={() => trade('buy')}>Kaufen</button>

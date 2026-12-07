@@ -4,7 +4,9 @@ Eine Wirtschaftssimulation im Browser: Du übernimmst eine kleine Finanzkanzlei 
 
 Spielen: https://lolmann991.github.io/finanzgame/
 
-## Stand: Phase 1, Kern-Schleife
+## Stand: Phase 2, Kanzlei und Menschen
+
+Phase 1, Kern-Schleife:
 
 - Börse mit 12 fiktiven Firmen in 6 Branchen, Kurse aus Kennzahlen, Nachrichten und Marktstimmung
 - Pausierbare Echtzeit: 1 Handelstag = 60 Sekunden bei 1x, Tempo 2x und 4x
@@ -14,7 +16,17 @@ Spielen: https://lolmann991.github.io/finanzgame/
 - Verdachtswert 0–100 mit vier Stufen; bei 100 folgt die Anklage
 - Geführte erste Spielwoche, Autosave im Browser, Export und Import als Datei
 
-Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R öffnen die Programme, Esc schließt das oberste Fenster.
+Phase 2, Kanzlei und Menschen:
+
+- Fünf Stufen von der Boutique bis zum Imperium, Aufstieg mit Umzug, Miete und Platz für mehr Personal
+- Zwei Rufwerte: öffentlicher Ruf und Ruf im Hinterzimmer
+- Personal in sechs Rollen (Trader, Analyst, Netzwerker, Sanierer, Anwalt, Compliance) mit Können, Eigenschaften, Macken, Gehalt und Loyalität. Unzufriedene kündigen, wer zu viel weiß, redet vielleicht
+- Mandate: Gutachten, Sanierungen, Übernahmeberatung und diskrete Geschäfte, mit Interessenkonflikten und Insiderwissen
+- Investoren mit vier Profilen und Mindestrendite, Höchstbetrag je nach Ruf (50.000 $ bis 20 Mio. $), 20 % Erfolgsprovision über dem Höchststand, Monatsberichte, Nachschuss oder Abzug
+- Gespräche als Verhandlung: drei Runden, fünf Antwortarten, Verhandlungsbalken. Übertreibungen werden als Lüge gespeichert und können später auffliegen
+- Alte Spielstände aus Phase 1 werden beim Laden automatisch hochgestuft
+
+Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I öffnen die Programme, Esc schließt das oberste Fenster.
 
 ## Entwickeln
 
@@ -28,7 +40,7 @@ npm run build   # baut nach dist/
 Aufbau:
 
 - `src/sim/` Simulationskern in reinem TypeScript, ohne Oberfläche und mit festem Zufallsstartwert testbar
-- `src/data/` Firmen, Kontakte und Ereignisse als JSON
+- `src/data/` Firmen, Kontakte, Ereignisse, Personen und Gesprächstexte als JSON
 - `src/ui/` Oberfläche in React: Desktop, Fenster und Programme im Monitor
 - `app/index.html` Einstiegsdatei für die Entwicklung
 - `docs/` das fertig gebaute Spiel, wird mit eingecheckt

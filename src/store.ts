@@ -5,7 +5,7 @@ import { advance } from './sim/tick';
 import type { GameState } from './sim/types';
 import { markTutorial, type TutorialFlag } from './sim/tutorial';
 
-export type AppId = 'market' | 'portfolio' | 'contacts' | 'mail' | 'news' | 'risk' | 'tutorial';
+export type AppId = 'market' | 'portfolio' | 'contacts' | 'mail' | 'news' | 'risk' | 'firm' | 'staff' | 'mandates' | 'investors' | 'tutorial';
 
 export interface Win {
   id: AppId;
@@ -56,6 +56,10 @@ export const DEFAULT_POS: Record<AppId, { x: number; y: number }> = {
   mail: { x: 160, y: 30 },
   news: { x: 200, y: 70 },
   risk: { x: 260, y: 50 },
+  firm: { x: 60, y: 24 },
+  staff: { x: 100, y: 36 },
+  mandates: { x: 140, y: 28 },
+  investors: { x: 180, y: 44 },
   tutorial: { x: -1, y: 16 },
 };
 
@@ -104,7 +108,8 @@ export const useStore = create<Store>((set, get) => ({
 
   step: () => {
     const g = get().game;
-    if (!g || g.paused || g.gameOver) return;
+    // Während eines Gesprächs steht die Zeit still.
+    if (!g || g.paused || g.gameOver || g.dialogue) return;
     const r = advance(g);
     for (const m of r.messages) get().toast(m, !m.includes('nicht'));
     // Autosave: bei Tagesende, bei Spielende und viermal pro Spieltag
