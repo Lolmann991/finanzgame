@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finanzkanzlei Projekt-Umfrage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: ein Mandats-Fragebogen, ruhig und präzise
+   IDEA Aufnahmebogen einer Manhattan-Kanzlei: nummerierte Abschnitte, feine Linien, Siegelfarbe Teal
+   PICTURE der live wachsende Projekt-Steckbrief rechts: Umfangsskala S–XL, Engine-Wertung als Balken, Kapazität gegen Aufwand
+   COLOUR weiß, Tinte #14161a, Teal #0b5d63 führend, Linien-Grau; Nacht #0d1416
+   TYPE Libre Caslon Text für Titel, Inter für alles andere
+   LAYOUT Laptop: Formular 2/3 links, Steckbrief 1/3 rechts sticky; Telefon: Titel, schmale Steckbrief-Leiste oben, Formular */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e7ecec);--mut:light-dark(#5b6266,#98a4a6);--rule:light-dark(#dfe3e4,#24302f);--tl:light-dark(#0b5d63,#4fb3b9);--tlb:light-dark(#e6f1f1,#12292b);--pane:light-dark(#f5f7f7,#121c1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px)}
+h2{font-size:28px;margin-bottom:6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--rule);padding:clamp(24px,4vw,48px) 0 22px}
+header p{max-width:62ch;color:var(--mut);margin:12px 0 0}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:8px}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:6px;white-space:nowrap}
+nav a:hover{background:var(--pane)}
+nav a b{font-weight:600;color:var(--tl);font-variant-numeric:tabular-nums;margin-left:6px}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding-block:28px 64px}
+section{padding:28px 0 8px;border-top:1px solid var(--rule)}
+section:first-child{border-top:0;padding-top:0}
+section>p.lead{color:var(--mut);margin:0 0 18px;max-width:62ch}
+fieldset{border:0;margin:0 0 26px;padding:0}
+legend{font-weight:600;padding:0;margin-bottom:4px}
+.hint{color:var(--mut);font-size:14px;margin:0 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 14px;border:1px solid var(--rule);border-radius:8px;cursor:pointer;font-size:15px;line-height:1.3;background:var(--bg)}
+.chip:hover{border-color:var(--tl)}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(input:checked){background:var(--tl);border-color:var(--tl);color:#fff}
+.chip:has(input:focus-visible){outline:2px solid var(--tl);outline-offset:2px}
+.chip .rec{font-size:12px;opacity:.75}
+.mat{width:100%;border-collapse:collapse}
+.mat td{padding:6px 0;border-bottom:1px solid var(--rule);vertical-align:middle}
+.mat td:first-child{padding-right:12px;font-size:15px}
+.seg{display:flex;gap:4px;justify-content:flex-end}
+.seg label{position:relative;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--rule);border-radius:6px;cursor:pointer;font-size:14px;font-variant-numeric:tabular-nums}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--tl);border-color:var(--tl);color:#fff}
+.seg label:has(input:focus-visible){outline:2px solid var(--tl);outline-offset:2px}
+.scale-key{display:flex;justify-content:flex-end;gap:16px;font-size:13px;color:var(--mut);margin-bottom:4px}
+textarea{width:100%;min-height:88px;font:16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;resize:vertical}
+textarea:focus{outline:2px solid var(--tl);border-color:var(--tl)}
+aside{position:sticky;top:72px;align-self:start;background:var(--pane);border:1px solid var(--rule);border-radius:10px;padding:22px}
+aside h2{font-size:24px}
+.k{font-size:13px;color:var(--mut);margin:18px 0 6px}
+.prog{height:8px;background:var(--rule);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--tl);transition:width .3s}
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.scale span{text-align:center;padding:8px 0;border-radius:4px;background:var(--bg);border:1px solid var(--rule);font-weight:600;font-size:15px;color:var(--mut)}
+.scale span.on{background:var(--tl);border-color:var(--tl);color:#fff}
+.big{font-family:"Libre Caslon Text",Georgia,serif;font-size:30px;line-height:1.1;margin:2px 0}
+.bars div{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bars s{display:block;height:10px;border-radius:3px;background:var(--tl);text-decoration:none;transition:width .3s;opacity:.45}
+.bars div.top s{opacity:1}
+.bars div.top{font-weight:600}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--tl);background:var(--tl);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--tl)}
+button:focus-visible{outline:2px solid var(--tl);outline-offset:2px}
+#status{font-size:13px;color:var(--mut);margin-top:10px;min-height:1.2em}
+.mini{display:none}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+@media(max-width:600px){.mat tr{display:grid;padding-block:6px;border-bottom:1px solid var(--rule)}.mat td{border:0;padding:3px 0}.seg{justify-content:flex-start}.scale-key{justify-content:flex-start}h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.prog i,.bars s{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Finanzkanzlei: Fragebogen zu Konzept und Technik</h1>
+<p>Sechs Abschnitte, 63 Fragen. Alles ist freiwillig, jede Antwort wird sofort gespeichert. Rechts wächst ein Steckbrief mit: geschätzter Umfang, passende Engine und ob dein Zeitbudget reicht. Vorbelegungen aus dem Konzeptdokument sind mit „Konzept“ markiert.</p>
+</div></header>
+<nav aria-label="Abschnitte"><div class="wrap" id="nav"></div></nav>
+<div class="wrap grid">
+<main id="form"></main>
+<aside aria-live="polite">
+<h2>Projekt-Steckbrief</h2>
+<div class="k">Beantwortet: <span id="cnt">0</span></div>
+<div class="prog"><i id="pbar" style="width:0"></i></div>
+<div class="k">Geschätzter Umfang bis Version 1</div>
+<div class="scale" id="scale"><span>S</span><span>M</span><span>L</span><span>XL</span></div>
+<p class="note" id="scopeTxt"></p>
+<div class="k">Kapazität bis zur ersten spielbaren Version</div>
+<div class="big" id="cap">–</div>
+<p class="note" id="capTxt">Team, Wochenstunden und Zeitraum beantworten.</p>
+<div class="k">Engine-Eignung nach deinen Antworten</div>
+<div class="bars" id="bars"></div>
+<p class="note" id="engTxt"></p>
+<div class="btns"><button id="copy" type="button">Antworten kopieren</button><button id="reset" class="ghost" type="button">Zurücksetzen</button></div>
+<div id="status"></div>
+</aside>
+</div>
+<script>
+{
+const E={U:"Unity",E:"Unreal 5",G:"Godot 4",W:"Web/Three.js"};
+// o: Optionen. Text, dann Gewichte: U/E/G/W = Engine-Punkte, s = Umfangspunkte, c = Konzept-Vorgabe
+const S=[
+{id:"rahmen",t:"Rahmen und Team",l:"Wer baut das Spiel, für wen und mit welchen Mitteln. Diese Antworten bestimmen, wie groß das Projekt realistisch sein darf.",q:[
+{id:"plat",k:"m",t:"Auf welchen Plattformen soll das Spiel laufen?",o:[["PC Windows (Steam)",{U:1,E:1,G:1}],["macOS",{U:1,G:1,W:1}],["Im Browser",{W:4,G:1,E:-3}],["iPad / iPhone",{U:2,G:1,E:-1}],["Android",{U:1,G:1}],["Konsole",{U:1,E:1,s:2}]]},
+{id:"ziel",k:"s",t:"Was ist das Ziel des Projekts?",o:[["Hobby- und Lernprojekt",{s:-1}],["Prototyp oder Portfolio",{}],["Kommerzieller Release",{s:2}],["Pitch für Publisher oder Förderung",{s:1}]]},
+{id:"team",k:"s",t:"Wie groß ist das Team?",o:[["Ich allein",{n:1}],["2–3 Leute",{n:2.5}],["4–10 Leute",{n:7}],["Mehr als 10",{n:12}]]},
+{id:"zeit",k:"s",t:"Wie viele Stunden pro Woche und Person stehen zur Verfügung?",o:[["Unter 5 h",{h:4}],["5–15 h",{h:10}],["15–30 h",{h:22}],["Vollzeit, um 40 h",{h:38}]]},
+{id:"horiz",k:"s",t:"Bis wann soll eine erste spielbare Version stehen?",o:[["1 Monat",{w:4}],["3 Monate",{w:13}],["6 Monate",{w:26}],["12 Monate oder mehr",{w:52}]]},
+{id:"budget",k:"s",t:"Budget für Assets, Tools und Lizenzen",o:[["0 €"],["Bis 500 €"],["500–5.000 €"],["Über 5.000 €"]]},
+{id:"skills",k:"m",t:"Welche Fähigkeiten sind im Team vorhanden?",o:[["JavaScript / TypeScript",{W:3}],["C#",{U:3,G:1}],["C++",{E:2}],["Blueprints",{E:2}],["GDScript / Python",{G:2}],["3D-Modellierung (Blender o. ä.)",{U:1,E:1}],["2D-Grafik und UI-Design"],["Game Design und Balancing"],["Sound und Musik"],["Noch keine, will lernen",{G:1,U:1}]]},
+{id:"exp",k:"m",t:"Mit welchen Engines gibt es schon Erfahrung?",o:[["Unity",{U:3}],["Unreal",{E:3}],["Godot",{G:3}],["Three.js / Babylon.js",{W:3}],["Keine"]]},
+{id:"lang",k:"s",t:"In welcher Sprache erscheint das Spiel?",o:[["Deutsch"],["Englisch"],["Beide, Lokalisierung von Anfang an",{s:1}]]}
+]},
+{id:"konzept",t:"Spielkonzept",l:"Welche Teile des Konzepts tragen das Spiel, und wie fühlt es sich an.",q:[
+{id:"saeulen",k:"r",t:"Wie wichtig ist jede Säule für Version 1?",h:"1 = kann warten, 5 = unverzichtbar. Jede Säule mit 4 oder 5 erhöht den Umfang.",o:["Börsenhandel","Insider-Tipps und Netzwerk","Turnaround-Management","Kanzlei-Aufbau und Personal","Aufsicht und Verdachtswert","Investoren-Pitches","Mandanten und Aufträge","Dialogsystem","Offshore-Konten","Eigene Medien","Rivalen und Zufallsereignisse","Marktkrisen","3D-Büro, Designs und Upgrades","Privatleben (Villa, Yacht, Familie)"]},
+{id:"fant",k:"s",t:"Welche Fantasie soll am stärksten wirken?",o:[["Der kühle Trader am Bildschirm"],["Der Strippenzieher im Hinterzimmer",{c:1}],["Der Sanierer, der Firmen umkrempelt"],["Der Aufsteiger, der sein Büro nach oben bringt"]]},
+{id:"tempo",k:"s",t:"Wie läuft die Zeit?",o:[["Runden pro Woche"],["Runden pro Quartal"],["Pausierbare Echtzeit mit Geschwindigkeiten"],["Hybrid: Börse in Echtzeit, Strategie in Runden",{s:1}]]},
+{id:"dauer",k:"s",t:"Wie lang ist ein Durchgang?",o:[["Kurze Partien, 2–4 h"],["Kampagne, 15–25 h",{s:1}],["Endlos-Sandbox, 50 h und mehr",{s:1}]]},
+{id:"story",k:"s",t:"Wie viel Story?",o:[["Lineare Story mit festen Figuren",{s:2}],["Lose Story in Kapiteln",{s:1}],["Rein emergent, keine Story"],["Szenarien statt Story"]]},
+{id:"ton",k:"s",t:"Welcher Ton?",o:[["Ernst"],["Ernst mit einer Prise Satire",{c:1}],["Deutlich satirisch"],["Schwarzer Humor"]]},
+{id:"modi",k:"m",t:"Welche Spielmodi gehören in Version 1?",o:[["Karriere",{c:1}],["Endlos-Modus"],["Szenarien",{s:1}],["Sauberer Modus (ohne Insiderwissen)"],["Mehrspieler",{s:4}]]},
+{id:"diff",k:"s",t:"Schwierigkeit",o:[["Einsteigerfreundlich"],["Mittel"],["Hart, Fehler kosten viel"],["Einstellbar",{s:1}]]},
+{id:"tut",k:"s",t:"Wie lernt man das Spiel?",o:[["Geführte erste Spielwoche",{s:1}],["Tooltips und Lexikon"],["Learning by doing"]]},
+{id:"ende",k:"s",t:"Was passiert bei einer Verurteilung?",o:[["Game Over",{c:1}],["Neustart mit Nachfolger",{s:1,c:1}],["Herber Rückschlag, man spielt weiter"]]},
+{id:"save",k:"s",t:"Speichern",o:[["Jederzeit speichern"],["Nur Autosave"],["Ironman-Modus als Option"]]},
+{id:"moral",k:"s",t:"Wie geht das Spiel mit illegalem Handeln um?",o:[["Klar als illegal markiert, Folgen nur über das Risikosystem",{c:1}],["Moralsystem, das die Enden prägt",{s:1}],["Neutral, ohne Wertung"]]}
+]},
+{id:"sim",t:"Börse und Simulation",l:"Das Herz des Spiels. Hier entscheidet sich, wie viel Rechenlogik und Inhalt gebaut werden muss.",q:[
+{id:"tiefe",k:"s",t:"Wie tief geht der Börsenhandel?",o:[["Einfach: kaufen, verkaufen, Kurse, News"],["Mittel: Limit, Stop-Loss, Leerverkauf, Hebel",{s:1,c:1}],["Realistisch: Orderbuch, Slippage, Derivate",{s:3}]]},
+{id:"firmen",k:"s",t:"Wie viele Firmen zum Start?",o:[["10–15",{c:1}],["30–50",{s:1}],["100 und mehr, prozedural erzeugt",{s:2}]]},
+{id:"kurs",k:"s",t:"Wie entstehen Kurse?",o:[["Zufall plus Ereignisse"],["Kennzahlen, Nachrichten und Stimmung",{s:1,c:1}],["Agenten-Simulation mit vielen Händlern",{s:3}]]},
+{id:"daten",k:"s",t:"Woher kommen Firmen und Kurse?",o:[["Komplett fiktiv",{c:1}],["Fiktiv, aber nach echten Kursverläufen modelliert",{s:1}],["Echte historische Daten",{s:2}]]},
+{id:"maerkte",k:"m",t:"Welche Märkte gibt es in Version 1?",o:[["Aktien",{c:1}],["Anleihen"],["Rohstoffe"],["Währungen"],["Derivate",{s:1}],["Krypto",{s:1}]]},
+{id:"tick",k:"s",t:"Wie oft ändern sich Kurse?",o:[["Einmal pro Runde"],["Mehrmals pro Spieltag"],["Live, jede Sekunde",{s:1}]]},
+{id:"npc",k:"s",t:"Wie entstehen Kontakte?",o:[["20–40 handgeschriebene Figuren",{s:1}],["Generator für 100 und mehr"],["Mischung: Kernfiguren plus Generator",{s:1}]]},
+{id:"events",k:"s",t:"Wie viele Ereignisse und Nachrichten?",o:[["Etwa 50"],["Etwa 200",{s:1}],["500 und mehr",{s:2}]]},
+{id:"ki",k:"s",t:"Wie schlau sind die Rivalen?",o:[["Feste Skripte"],["Einfache Ziele und Regeln",{s:1}],["Planende KI mit eigener Strategie",{s:3}]]}
+]},
+{id:"grafik",t:"Grafik und Präsentation",l:"Das Konzept sieht ein hochwertiges 3D-Chefbüro mit Zoom auf den Computer vor. Das ist der teuerste Teil.",q:[
+{id:"darst",k:"s",t:"Wie wird das Spiel dargestellt?",o:[["3D-Büro, hochwertig",{E:4,U:2,G:-1,W:-1,s:3,c:1}],["3D, stilisiert",{U:2,G:2,W:1,s:2}],["2.5D oder isometrisch, illustriert",{G:2,U:1,s:1}],["2D-Illustration mit Parallax",{G:2,W:2}],["Nur die Computer-Oberfläche",{W:4,G:1,E:-3,s:-1}]]},
+{id:"qual",k:"s",t:"Welche Bildqualität im 3D?",h:"Nur relevant bei 3D.",o:[["Fotorealistisch mit PBR und Echtzeit-Licht",{E:4,U:1,W:-2,G:-1,s:2}],["Semi-realistisch",{U:2,E:1,s:1}],["Stilisiert oder Low-Poly",{G:2,W:2,U:1}]]},
+{id:"kam",k:"s",t:"Wie bewegt sich die Kamera?",o:[["Fester Platz am Schreibtisch, Zoom auf Computer",{c:1}],["Freies Umsehen im Sitzen"],["Herumlaufen in Büro und Gebäude",{s:2,E:1,U:1}]]},
+{id:"monitor",k:"s",t:"Wie sieht die Oberfläche im Computer aus?",o:[["Fiktives Betriebssystem mit Fenstern",{s:1,W:1,c:1}],["Bildschirmfüllende Menüs nach dem Zoom"],["Klassisches Strategie-HUD ohne Monitor-Metapher"]]},
+{id:"uitech",k:"s",t:"Womit wird die Oberfläche gebaut?",o:[["Engine-eigene UI"],["HTML und CSS",{W:3}],["Egal, Hauptsache schnell"]]},
+{id:"figur",k:"s",t:"Wie sieht man Figuren?",o:[["Gar nicht, nur Name und Text"],["2D-Porträts",{s:1}],["3D-Figuren im Büro und auf Events",{s:3,E:1,U:1}]]},
+{id:"evdar",k:"s",t:"Wie werden Events (Gala, Golf, Dinner) gezeigt?",o:[["Text mit Illustration"],["Kurze Standbild-Szenen",{s:1}],["Eigene 3D-Räume",{s:3}]]},
+{id:"marken",k:"s",t:"Das Konzept nennt MacBook und Mac Studio. Wie mit echten Marken umgehen?",h:"Echte Markennamen und Designs brauchen in der Regel eine Genehmigung.",o:[["Fiktive Geräte in ähnlichem Stil",{}," empfohlen"],["Echte Marken, Lizenz anfragen",{s:1}],["Neutrale, generische Computer"]]},
+{id:"assets",k:"m",t:"Woher kommen Modelle und Texturen?",o:[["Selbst modellieren",{s:1}],["Asset-Marktplätze",{U:1,E:1}],["KI-generierte Bilder und Texturen"],["Freelancer"]]},
+{id:"audio",k:"m",t:"Was gehört zum Ton?",o:[["Musik (Jazz, Lounge)"],["Büro- und Stadtgeräusche"],["UI-Sounds"],["Sprachausgabe für Figuren",{s:2}]]},
+{id:"hw",k:"s",t:"Mindest-Hardware der Spieler",o:[["Office-Laptop mit integrierter Grafik",{W:1,G:2,E:-3}],["Mittelklasse-Gaming-PC"],["High-End-PC",{E:2}]]},
+{id:"a11y",k:"m",t:"Barrierefreiheit",o:[["Skalierbare Schrift"],["Farbenblind-Modus"],["Volle Tastatursteuerung"],["Controller-Unterstützung",{s:1}]]}
+]},
+{id:"technik",t:"Technik und Architektur",l:"Worauf das Spiel gebaut wird. Wenn du bei der Engine unsicher bist, wähle „Noch offen“: der Steckbrief schlägt eine vor.",q:[
+{id:"engine",k:"s",t:"Welche Engine?",o:[["Unity (C#)",{U:6}],["Unreal Engine 5 (C++ / Blueprints)",{E:6}],["Godot 4 (GDScript / C#)",{G:6}],["Web: Three.js + TypeScript",{W:6}],["Noch offen, bitte empfehlen"]]},
+{id:"kern",k:"s",t:"Simulation getrennt von der Grafik bauen?",h:"Ein eigener Simulationskern ist testbar, lässt sich tausendfach automatisch durchspielen und überlebt einen Engine-Wechsel.",o:[["Ja, eigener Kern ohne Grafik",{}," empfohlen"],["Nein, alles direkt in der Engine"],["Weiß nicht"]]},
+{id:"daten2",k:"s",t:"Wo stehen Firmen, Ereignisse und Werte?",o:[["JSON- oder YAML-Dateien"],["Tabellen (Google Sheets, CSV) mit Import"],["Engine-eigene Daten-Assets"]]},
+{id:"dialog",k:"s",t:"Womit werden Dialoge geschrieben?",o:[["Ink"],["Yarn Spinner",{U:1,G:1}],["Eigenes System",{s:1}],["Noch offen"]]},
+{id:"llm",k:"s",t:"Sollen KI-Sprachmodelle Dialoge erzeugen?",o:[["Nein, alles geschrieben"],["Optional für Nebenfiguren",{s:1}],["Ja, freie Gespräche und Verhöre als Kern",{s:3}]]},
+{id:"mp",k:"s",t:"Mehrspieler-Technik",o:[["Kein Mehrspieler"],["Lokal oder Hotseat",{s:1}],["Online, rundenbasiert und asynchron",{s:3}],["Online live mit Server",{s:5}]]},
+{id:"online",k:"m",t:"Online-Funktionen",o:[["Keine"],["Ranglisten",{s:1}],["Spielerkonten",{s:1}],["Anonyme Telemetrie fürs Balancing"],["Cloud-Speicher (z. B. Steam Cloud)"]]},
+{id:"mod",k:"s",t:"Modding",o:[["Nein"],["Daten-Mods (eigene Firmen, Events)"],["Volles Modding mit Skripten",{s:2}]]},
+{id:"vcs",k:"m",t:"Versionsverwaltung und Ablauf",o:[["Git und GitHub (dieses Repo)",{c:1}],["Git LFS für große Assets"],["Unity Version Control oder Perforce"],["Issue-Board für Aufgaben"]]},
+{id:"qa",k:"m",t:"Qualitätssicherung",o:[["Unit-Tests für die Simulation"],["Balancing-Läufe mit tausenden KI-Partien",{s:1}],["Automatische Builds (GitHub Actions)"],["Absturzberichte"]]}
+]},
+{id:"umfang",t:"Umfang und Veröffentlichung",l:"Was zuerst kommt, was warten kann, und wie das Spiel zu den Spielern kommt.",q:[
+{id:"mvp",k:"m",t:"Was gehört in die erste spielbare Version?",h:"Das Konzept empfiehlt: Börse mit 10–15 Firmen, einfache Kontakte, Verdachtswert.",o:[["Börse mit 10–15 Firmen",{c:1}],["Kontakte und Insider-Tipps",{c:1}],["Verdachtswert und Aufsicht",{c:1}],["Speichern und Laden"],["Computer-Oberfläche mit Zoom"],["3D-Büro, ein Raum",{s:2}],["Personal",{s:1}],["Investoren",{s:1}],["Turnaround",{s:2}],["Mandanten",{s:1}],["Dialoge",{s:1}],["Rivalen",{s:1}]]},
+{id:"order",k:"s",t:"Was wird zuerst gebaut?",o:[["Simulation als schlichte Oberfläche, 3D danach",{}," empfohlen"],["Erst ein 3D-Büro als Schaustück",{s:1}],["Beides parallel",{s:1}]]},
+{id:"papier",k:"s",t:"Vorher ein Papier- oder Tabellen-Prototyp zum Testen der Grundspannung?",o:[["Ja"],["Nein"]]},
+{id:"geld",k:"s",t:"Wie soll das Spiel Geld bringen?",o:[["Gar nicht, kostenlos"],["Einmalkauf"],["Early Access, dann Vollversion",{s:1}],["Free-to-play",{s:2}],["Noch offen"]]},
+{id:"shop",k:"m",t:"Wo erscheint es?",o:[["Steam"],["itch.io"],["Im Browser",{W:2}],["App Store / Google Play",{U:1}],["Konsolen",{s:2}]]},
+{id:"usk",k:"s",t:"Angestrebte Altersfreigabe",h:"Bestechung, Erpressung und Insiderhandel sind Themen, die Stores und Prüfstellen ansehen.",o:[["Ab 12"],["Ab 16"],["Ab 18"],["Noch offen"]]},
+{id:"erfolg",k:"m",t:"Woran misst du Erfolg?",o:[["Die Grundspannung macht Spaß"],["Das Spiel wird fertig"],["Verkäufe"],["Eine Community"],["Ich lerne viel dabei"]]},
+{id:"vorbild",k:"t",t:"Vorbilder: Spiele, Filme, Serien, die den Ton treffen"},
+{id:"nogo",k:"t",t:"Was soll das Spiel auf keinen Fall werden?"},
+{id:"offen",k:"t",t:"Größte offene Frage oder Sorge"},
+{id:"sonst",k:"t",t:"Sonstiges"}
+]}];
+const Q=S.flatMap(s=>s.q);
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let A={};
+try{A=JSON.parse(localStorage.getItem("fk-umfrage")||"{}")||{}}catch(e){A={}}
+const opt=(q,i)=>{const [txt,w,rec]=q.o[i];const c=w&&w.c?' <span class="rec">Konzept</span>':rec?' <span class="rec">'+rec.trim()+'</span>':"";return {txt,c}};
+const fq=q=>{
+ let b='<fieldset id="f-'+q.id+'"><legend>'+esc(q.t)+'</legend>'+(q.h?'<p class="hint">'+esc(q.h)+'</p>':'');
+ if(q.k==="s"||q.k==="m"){b+='<div class="opts">'+q.o.map((_,i)=>{const o=opt(q,i);return '<label class="chip"><input type="'+(q.k==="s"?"radio":"checkbox")+'" name="'+q.id+'" id="'+q.id+'-'+i+'" value="'+i+'">'+esc(o.txt)+o.c+'</label>'}).join("")+'</div>'}
+ else if(q.k==="r"){b+='<div class="scale-key"><span>1 kann warten</span><span>5 unverzichtbar</span></div><table class="mat"><tbody>'+q.o.map((it,i)=>'<tr><td>'+esc(it)+'</td><td><div class="seg" role="radiogroup" aria-label="'+esc(it)+'">'+[1,2,3,4,5].map(v=>'<label><input type="radio" name="'+q.id+'.'+i+'" id="'+q.id+'-'+i+'-'+v+'" value="'+v+'">'+v+'</label>').join("")+'</div></td></tr>').join("")+'</tbody></table>'}
+ else b+='<textarea id="'+q.id+'" name="'+q.id+'" rows="3"></textarea>';
+ return b+'</fieldset>'};
+document.getElementById("form").innerHTML=S.map(s=>'<section id="'+s.id+'"><h2>'+esc(s.t)+'</h2><p class="lead">'+esc(s.l)+'</p>'+s.q.map(fq).join("")+'</section>').join("");
+document.getElementById("nav").innerHTML=S.map(s=>'<a href="#'+s.id+'">'+esc(s.t)+'<b id="n-'+s.id+'"></b></a>').join("");
+const fill=()=>{for(const q of Q){const v=A[q.id];if(v==null)continue;
+ if(q.k==="s"){const el=document.getElementById(q.id+"-"+v);if(el)el.checked=true}
+ else if(q.k==="m"){for(const i of v){const el=document.getElementById(q.id+"-"+i);if(el)el.checked=true}}
+ else if(q.k==="r"){for(const i in v){const el=document.getElementById(q.id+"-"+i+"-"+v[i]);if(el)el.checked=true}}
+ else{document.getElementById(q.id).value=v}}};
+const done=q=>{const v=A[q.id];if(v==null)return false;if(q.k==="m")return v.length>0;if(q.k==="r")return Object.keys(v).length>0;if(q.k==="t")return v.trim()!=="";return true};
+const pick=q=>{const v=A[q.id];if(v==null)return [];if(q.k==="s")return [q.o[v]];if(q.k==="m")return v.map(i=>q.o[i]);return []};
+const calc=()=>{const eng={U:0,E:0,G:0,W:0};let s=0,n=0,h=0,w=0;
+ for(const q of Q){for(const o of pick(q)){const x=o&&o[1]||{};for(const k in eng)eng[k]+=x[k]||0;s+=x.s||0;if(x.n)n=x.n;if(x.h)h=x.h;if(x.w)w=x.w}}
+ const r=A.saeulen||{};s+=Object.values(r).filter(v=>v>=4).length*0.8;
+ return {eng,s,n,h,w}};
+const render=()=>{
+ const tot=Q.length,d=Q.filter(done).length;
+ document.getElementById("cnt").textContent=d+" von "+tot;
+ document.getElementById("pbar").style.width=(d/tot*100)+"%";
+ for(const s of S){const k=s.q.filter(done).length;document.getElementById("n-"+s.id).textContent=k+"/"+s.q.length}
+ const {eng,s,n,h,w}=calc();
+ const lvl=s<5?0:s<11?1:s<18?2:3;const need=[350,1000,2600,6000][lvl];
+ document.querySelectorAll("#scale span").forEach((el,i)=>el.classList.toggle("on",d>0&&i===lvl));
+ document.getElementById("scopeTxt").textContent=d?["Kleiner Kern, gut machbar.","Solides Indie-Projekt.","Großes Projekt, klar priorisieren.","Studio-Umfang. Version 1 deutlich kürzen."][lvl]+" Grob geschätzt rund "+need.toLocaleString("de-DE")+" Arbeitsstunden.":"Noch keine Antworten.";
+ const cap=n&&h&&w?Math.round(n*h*w):0;
+ document.getElementById("cap").textContent=cap?cap.toLocaleString("de-DE")+" h":"–";
+ document.getElementById("capTxt").textContent=!cap?"Team, Wochenstunden und Zeitraum beantworten.":d<8?"Mehr Antworten machen den Vergleich genauer.":cap>=need?"Reicht für den geschätzten Umfang ("+Math.round(cap/need*100)+" %).":"Deckt nur etwa "+Math.round(cap/need*100)+" % des Umfangs. Version 1 kleiner schneiden oder Zeitraum strecken.";
+ const mx=Math.max(1,...Object.values(eng));const top=Object.keys(eng).sort((a,b)=>eng[b]-eng[a])[0];
+ document.getElementById("bars").innerHTML=Object.keys(eng).map(k=>'<div class="'+(d&&k===top?"top":"")+'"><span>'+E[k]+'</span><s style="width:'+Math.max(0,eng[k])/mx*100+'%"></s><em>'+eng[k]+'</em></div>').join("");
+ const ch=A.engine;document.getElementById("engTxt").textContent=!d?"Die Wertung füllt sich mit deinen Antworten.":ch!=null&&ch<4?"Gewählt: "+Q.find(q=>q.id==="engine").o[ch][0]+".":"Passt am besten: "+E[top]+".";
+};
+let dbRef=null,timer=null;
+const st=t=>{document.getElementById("status").textContent=t};
+const save=()=>{try{localStorage.setItem("fk-umfrage",JSON.stringify(A))}catch(e){}
+ clearTimeout(timer);timer=setTimeout(async()=>{if(!dbRef){st("Im Browser gespeichert.");return}
+  try{await dbRef.set({antworten:A,stand:new Date().toLocaleString("de-DE")});st("Gespeichert, Claude kann die Antworten lesen.")}catch(e){st("Nur im Browser gespeichert.")}},700)};
+const form=document.getElementById("form");
+const onChange=e=>{const t=e.target;if(!t.name)return;
+ if(t.name.includes(".")){const [id,i]=t.name.split(".");A[id]=A[id]||{};A[id][i]=+t.value}
+ else{const q=Q.find(x=>x.id===t.name);if(!q)return;
+  if(q.k==="s")A[q.id]=+t.value;
+  else if(q.k==="m")A[q.id]=[...form.querySelectorAll('input[name="'+q.id+'"]:checked')].map(x=>+x.value);
+  else A[q.id]=t.value}
+ render();save()};
+form.addEventListener("change",onChange);form.addEventListener("input",e=>{if(e.target.tagName==="TEXTAREA")onChange(e)});
+const md=()=>{const {eng,s}=calc();let o="# Umfrage Finanzkanzlei – Antworten\n";
+ for(const sec of S){o+="\n## "+sec.t+"\n";for(const q of sec.q){if(!done(q))continue;
+  if(q.k==="r"){o+="- "+q.t+"\n";for(const i in A[q.id])o+="  - "+q.o[i]+": "+A[q.id][i]+"/5\n"}
+  else if(q.k==="t")o+="- "+q.t+": "+A[q.id].trim().replace(/\n+/g," ")+"\n";
+  else o+="- "+q.t+" "+pick(q).map(x=>x[0]).join("; ")+"\n"}}
+ o+="\n## Steckbrief\n- Umfangspunkte: "+s.toFixed(1)+"\n- Engine-Wertung: "+Object.keys(eng).map(k=>E[k]+" "+eng[k]).join(", ")+"\n";return o};
+document.getElementById("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(md());st("Kopiert. In den Chat mit Claude einfügen.")}catch(e){st("Kopieren nicht erlaubt.")}});
+document.getElementById("reset").addEventListener("click",()=>{const b=document.getElementById("reset");if(b.dataset.arm){A={};form.querySelectorAll("input").forEach(i=>i.checked=false);form.querySelectorAll("textarea").forEach(t=>t.value="");delete b.dataset.arm;b.textContent="Zurücksetzen";render();save()}else{b.dataset.arm=1;b.textContent="Wirklich alles löschen?";setTimeout(()=>{delete b.dataset.arm;b.textContent="Zurücksetzen"},4000)}});
+fill();render();
+(async()=>{try{if(!window.claude||!window.claude.use)return;const db=await claude.use("db");const user=await claude.use("user");if(!db||!user)return;const id=await user.id();if(!id)return;
+ dbRef=db.doc("antworten/"+id);const snap=await dbRef.get();const data=snap&&(typeof snap.data==="function"?snap.data():snap);
+ if(data&&data.antworten&&Object.keys(A).length===0){A=data.antworten;fill();render();st("Gespeicherte Antworten geladen.")}else if(Object.keys(A).length)save()}catch(e){}})();
+}
+</script>
+</body>
+</html>
