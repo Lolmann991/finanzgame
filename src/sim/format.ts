@@ -14,3 +14,8 @@ export function bigMoney(v: number): string {
   if (a >= 1e6) return `${(v / 1e6).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Mio. $`;
   return money(v);
 }
+
+/** Kurs mit den Nachkommastellen des Instruments, z. B. 1,0912 bei Euro / Dollar */
+export function quote(v: number, decimals = 2): string {
+  return v.toLocaleString('de-DE', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}

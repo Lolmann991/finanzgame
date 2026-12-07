@@ -4,7 +4,7 @@ Eine Wirtschaftssimulation im Browser: Du übernimmst eine kleine Finanzkanzlei 
 
 Spielen: https://lolmann991.github.io/finanzgame/
 
-## Stand: Phase 2, Kanzlei und Menschen
+## Stand: Phase 3, Krisen, Rivalen, Justiz
 
 Phase 1, Kern-Schleife:
 
@@ -13,7 +13,7 @@ Phase 1, Kern-Schleife:
 - Handel: Kauf, Verkauf, Leerverkauf, Limit, Stop-Loss, Take-Profit, Hebel bis 2x mit Margin Call
 - 20 Kontakte mit Beziehungswert, Vorlieben und Gefallen; Treffen, Tipps erbitten oder kaufen
 - Insider-Tipps mit Glaubwürdigkeit und Ablaufdatum, auch falsche Tipps von Rivalen
-- Verdachtswert 0–100 mit vier Stufen; bei 100 folgt die Anklage
+- Verdachtswert 0–100 mit vier Stufen; bei 100 folgt die Anklage (ab Phase 3 mit Prozess)
 - Geführte erste Spielwoche, Autosave im Browser, Export und Import als Datei
 
 Phase 2, Kanzlei und Menschen:
@@ -26,7 +26,17 @@ Phase 2, Kanzlei und Menschen:
 - Gespräche als Verhandlung: drei Runden, fünf Antwortarten, Verhandlungsbalken. Übertreibungen werden als Lüge gespeichert und können später auffliegen
 - Alte Spielstände aus Phase 1 werden beim Laden automatisch hochgestuft
 
-Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I öffnen die Programme, Esc schließt das oberste Fenster.
+Phase 3, Krisen, Rivalen, Justiz:
+
+- Neue Märkte: 3 Anleihen mit täglichem Kupon, 4 Rohstoffe und 3 Währungspaare. Sie pendeln langfristig um ihren Normalwert
+- 12 Marktkrisen (Bankenpanik, Ölschock, Rezession …) mit Vorwarnung, eigener Kursdynamik und anschließender Erholung
+- 56 Zwischenfälle mit Entscheidung per Mail, dazu über 100 Schlagzeilen, Gerüchte und falsche Tipps (über 200 Ereignisse insgesamt)
+- Krisenmarkt (Taste T): Firmen mit geschönten Zahlen, Due Diligence, Kauf oder Angebot, sieben Sanierungsmaßnahmen (eine davon illegal), Verkauf an Käufer
+- Drei rivalisierende Kanzleien mit eigenem Ziel: Der Trader greift große Positionen an, die alte Schule wirbt Mandate und Leute ab, der Hai schwärzt dich an. Rangliste, Gerüchte, Abendessen, Meldung bei der Aufsicht
+- Ermittlung, Anklage und Prozess mit drei Verhandlungstagen: Staranwälte, Schweigen, Kooperation, Zeugen beeinflussen, Vergleich. Nach einer Verurteilung übernimmt ein Nachfolger, nach der zweiten ist Schluss
+- Balancing-Läufe mit sechs Bot-Strategien über je ein Spieljahr (`src/sim/balance.test.ts`): keine Strategie gewinnt immer
+
+Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I/T öffnen die Programme, Esc schließt das oberste Fenster.
 
 ## Entwickeln
 

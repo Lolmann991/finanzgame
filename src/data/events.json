@@ -9,7 +9,10 @@
       "pos": [
         "Übernahmeangebot für {name}: Bieter zahlt hohen Aufschlag",
         "{name} bestätigt Gespräche über einen Verkauf",
-        "Konzern will {name} schlucken"
+        "Konzern will {name} schlucken",
+        "Bieterkampf um {name}: Zwei Konzerne wollen kaufen",
+        "Private-Equity-Riese legt Milliardenangebot für {name} vor",
+        "{name} vor der Übernahme: Aufsichtsrat empfiehlt Annahme"
       ],
       "tipPos": "{name} wird übernommen. Das Angebot liegt deutlich über dem aktuellen Kurs."
     },
@@ -22,7 +25,11 @@
       "neg": [
         "{name} senkt die Prognose: Gewinnwarnung schockt Anleger",
         "{name} verfehlt die eigenen Ziele deutlich",
-        "Einbruch bei {name}: Gewinn bricht ein"
+        "Einbruch bei {name}: Gewinn bricht ein",
+        "{name} kassiert die Prognose",
+        "Umsatzeinbruch bei {name}",
+        "{name} warnt vor Verlust im Gesamtjahr",
+        "Großkunde springt bei {name} ab"
       ],
       "tipNeg": "{name} muss bald die Prognose senken. Die internen Zahlen sind schlecht."
     },
@@ -35,7 +42,9 @@
       "pos": [
         "{name} übertrifft die Erwartungen deutlich",
         "Rekordquartal bei {name}",
-        "{name} hebt die Jahresprognose an"
+        "{name} hebt die Jahresprognose an",
+        "{name} schlägt alle Erwartungen",
+        "Dividende rauf: {name} schwimmt im Geld"
       ],
       "tipPos": "Die nächsten Zahlen von {name} werden viel besser als erwartet."
     },
@@ -49,7 +58,9 @@
       "weight": 2,
       "pos": [
         "Behörde lässt neues Medikament von {name} zu",
-        "Durchbruch für {name}: Zulassung erteilt"
+        "Durchbruch für {name}: Zulassung erteilt",
+        "Durchbruch: {name} erhält Zulassung in Europa und den USA",
+        "FDA gibt grünes Licht für Medikament von {name}"
       ],
       "tipPos": "Die Zulassung für das neue Medikament von {name} kommt durch."
     },
@@ -63,7 +74,9 @@
       "weight": 1.5,
       "neg": [
         "Behörde lehnt Wirkstoff von {name} ab",
-        "Studie gescheitert: Rückschlag für {name}"
+        "Studie gescheitert: Rückschlag für {name}",
+        "Studie von {name} scheitert in der letzten Phase",
+        "Rückschlag: Behörde stoppt Wirkstoff von {name}"
       ],
       "tipNeg": "Die Behörde lehnt das neue Medikament von {name} ab."
     },
@@ -80,7 +93,10 @@
       "weight": 2,
       "pos": [
         "{name} gewinnt Milliardenauftrag des Staates",
-        "Großer Staatsauftrag geht an {name}"
+        "Großer Staatsauftrag geht an {name}",
+        "Pentagon vergibt Großauftrag an {name}",
+        "{name} gewinnt Ausschreibung der Stadt New York",
+        "Milliardenauftrag aus Washington für {name}"
       ],
       "tipPos": "{name} bekommt den großen Staatsauftrag. Die Vergabe ist schon entschieden."
     },
@@ -93,7 +109,11 @@
       "neg": [
         "Enthüllung: Schwere Vorwürfe gegen {name}",
         "Skandal bei {name}: Staatsanwaltschaft ermittelt",
-        "Bilanztricks bei {name}? Bericht sorgt für Aufruhr"
+        "Bilanztricks bei {name}? Bericht sorgt für Aufruhr",
+        "Bilanzfragen bei {name}: Prüfer verweigern Testat",
+        "Razzia bei {name}",
+        "Whistleblower erhebt schwere Vorwürfe gegen {name}",
+        "Datenleck bei {name}: Millionen Kundendaten offen"
       ],
       "tipNeg": "Über {name} erscheint bald eine sehr unangenehme Geschichte."
     },
@@ -105,11 +125,15 @@
       "weight": 1,
       "pos": [
         "{name} holt Star-Manager an die Spitze",
-        "Neuer Chef für {name}: Anleger jubeln"
+        "Neuer Chef für {name}: Anleger jubeln",
+        "Starmanagerin wechselt zu {name}",
+        "{name} holt erfahrenen Sanierer an die Spitze"
       ],
       "neg": [
         "{name}: Vorstandschef überraschend abgelöst",
-        "Machtkampf an der Spitze von {name}"
+        "Machtkampf an der Spitze von {name}",
+        "Chef von {name} tritt überraschend zurück",
+        "Machtkampf im Vorstand von {name}"
       ],
       "tipPos": "Bei {name} kommt ein neuer, sehr angesehener Chef.",
       "tipNeg": "Bei {name} fliegt der Chef raus, und es gibt Streit im Vorstand."
@@ -122,11 +146,13 @@
       "weight": 0.7,
       "pos": [
         "Notenbank senkt überraschend die Zinsen",
-        "Zinssenkung: Notenbank stützt die Wirtschaft"
+        "Zinssenkung: Notenbank stützt die Wirtschaft",
+        "Zinssenkung: Die Fed lockert die Geldpolitik"
       ],
       "neg": [
         "Notenbank erhöht die Zinsen stärker als erwartet",
-        "Zinsschock: Notenbank strafft die Geldpolitik"
+        "Zinsschock: Notenbank strafft die Geldpolitik",
+        "Zinsschock: Die Fed strafft die Geldpolitik"
       ],
       "tipPos": "Die Notenbank wird die Zinsen senken. Das hebt den ganzen Markt.",
       "tipNeg": "Die Notenbank erhöht die Zinsen. Der ganze Markt wird fallen."
@@ -139,7 +165,19 @@
     "Gerüchte über Streit im Vorstand von {name}.",
     "Ein Großinvestor soll seinen Anteil an {name} reduziert haben.",
     "{name} lädt zur Investorenkonferenz nach Boston.",
-    "Anleger rätseln über den Kursverlauf von {name}."
+    "Anleger rätseln über den Kursverlauf von {name}.",
+    "Händler berichten von großen Optionskäufen bei {name}.",
+    "Ein Analyst stuft {name} überraschend herab.",
+    "Gerüchte über einen Vorstandswechsel bei {name}.",
+    "Hedgefonds bauen Leerverkaufspositionen in {name} auf.",
+    "Auffällig hohes Handelsvolumen bei {name}.",
+    "{name} soll Gespräche mit einem Großkunden führen.",
+    "Branchenkreise: {name} prüft einen Börsenrückzug.",
+    "Ein Blog behauptet, {name} manipuliere seine Zahlen. Belege fehlen.",
+    "{name} lädt kurzfristig zu einer Pressekonferenz.",
+    "Ein Großaktionär soll bei {name} aussteigen wollen.",
+    "Bei {name} kursieren Gerüchte über Stellenabbau.",
+    "Insider: {name} verhandelt über einen Zukauf in Europa."
   ],
   "flavor": [
     "Händler erwarten einen ruhigen Handelstag.",
@@ -149,7 +187,23 @@
     "Wall Street rätselt über den nächsten Schritt der Notenbank.",
     "Starker Dollar belastet Exporteure.",
     "Schneesturm legt Teile von Manhattan lahm.",
-    "Neue Regeln für Hochfrequenzhandel in der Diskussion."
+    "Neue Regeln für Hochfrequenzhandel in der Diskussion.",
+    "Der Dow schließt mit leichten Gewinnen.",
+    "Wall Street rätselt über die nächste Zinsentscheidung.",
+    "Ein Bitcoin-Milliardär kauft ein Penthouse am Central Park.",
+    "Die Pendlerzüge aus Connecticut fallen wegen Schnee aus.",
+    "An der Börse herrscht vor dem Feiertag wenig Betrieb.",
+    "Neue Rekordboni für Investmentbanker erwartet.",
+    "Ein Börsenneuling verdoppelt sich am ersten Handelstag.",
+    "Die Aufsicht kündigt strengere Regeln für Leerverkäufer an.",
+    "Arbeitsmarktdaten fallen solide aus.",
+    "Ein Starinvestor kritisiert die Bewertungen an der Börse.",
+    "Die Ölreserven der USA steigen leicht.",
+    "Der Präsident der Notenbank spricht vor dem Kongress.",
+    "Ein Stromausfall legt kurz die Handelsplattform eines Brokers lahm.",
+    "Die Umsätze an der Börse ziehen kräftig an.",
+    "Ein Pensionsfonds schichtet Milliarden in Anleihen um.",
+    "Die Inflation liegt im Rahmen der Erwartungen."
   ],
   "falseTips": [
     {
@@ -166,6 +220,30 @@
     },
     {
       "text": "{name} hat ein Problem, über das bald alle schreiben werden.",
+      "dir": -1
+    },
+    {
+      "text": "Ich habe gehört, {name} wird nächste Woche übernommen. Ganz sicher.",
+      "dir": 1
+    },
+    {
+      "text": "{name} wird demnächst eine Gewinnwarnung herausgeben. Verkaufen!",
+      "dir": -1
+    },
+    {
+      "text": "Bei {name} kommt eine Zulassung. Quelle aus der Behörde.",
+      "dir": 1
+    },
+    {
+      "text": "Die Prüfer bei {name} haben etwas gefunden. Das wird hässlich.",
+      "dir": -1
+    },
+    {
+      "text": "Ein Staatsauftrag für {name} ist so gut wie unterschrieben.",
+      "dir": 1
+    },
+    {
+      "text": "{name} hat Ärger mit dem Justizministerium. Steht bald in der Zeitung.",
       "dir": -1
     }
   ]

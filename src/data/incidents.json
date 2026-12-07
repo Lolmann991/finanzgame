@@ -1,0 +1,294 @@
+[
+  { "id": "stromausfall", "from": "Haustechnik", "subject": "Stromausfall im Gebäude", "text": "Der Strom ist weg, die Notstromversorgung hält nur eine Stunde. Die Handelsbildschirme sind dunkel.", "weight": 1,
+    "options": [
+      { "label": "Generator mieten", "result": "Der Generator brummt, der Handel läuft weiter.", "fx": { "cash": -4000 } },
+      { "label": "Alle nach Hause schicken", "result": "Ein freier Nachmittag. Das Team freut sich.", "fx": { "loyalty": 4 } }
+    ] },
+  { "id": "hackerangriff", "from": "IT-Dienstleister", "subject": "Verdächtige Zugriffe auf eure Server", "text": "Jemand hat versucht, eure Mails abzugreifen. Wir können das Leck schließen, aber eine gründliche Untersuchung kostet.", "weight": 1,
+    "options": [
+      { "label": "Gründlich untersuchen", "result": "Das Leck ist dicht. Die Täter bleiben unbekannt.", "fx": { "cash": -15000 } },
+      { "label": "Nur das Passwort ändern", "result": "Billig, aber riskant.", "risk": { "chance": 0.4, "text": "Wochen später tauchen interne Mails bei einem Journalisten auf.", "fx": { "repPublic": -4, "suspicion": 5 } } }
+    ] },
+  { "id": "steuerpruefung", "from": "Finanzamt New York", "subject": "Ankündigung einer Betriebsprüfung", "text": "Das Finanzamt kündigt eine Betriebsprüfung für das laufende Jahr an.", "weight": 0.8,
+    "options": [
+      { "label": "Steuerberater beauftragen", "result": "Die Prüfung verläuft ohne Beanstandung.", "fx": { "cash": -12000 } },
+      { "label": "Selbst vorbereiten", "result": "Ihr bereitet alles selbst vor.", "risk": { "chance": 0.35, "text": "Die Prüfer finden Fehler. Nachzahlung plus Zinsen.", "fx": { "cash": -35000 } } },
+      { "label": "Unterlagen „verlieren“", "result": "Ein paar Ordner sind leider nicht auffindbar.", "fx": { "repShadow": 2, "suspicion": 6 } }
+    ] },
+  { "id": "journalist", "from": "Sarah Kline, Financial Ledger", "subject": "Anfrage für ein Porträt", "text": "Ich schreibe über aufstrebende Kanzleien in Manhattan und würde gern ein Interview mit Ihnen führen.", "weight": 1,
+    "options": [
+      { "label": "Interview geben", "result": "Ein freundliches Porträt erscheint.", "fx": { "repPublic": 3 }, "risk": { "chance": 0.25, "text": "Sie fragt zu genau nach. Der Artikel ist weniger freundlich als erhofft.", "fx": { "repPublic": -3, "suspicion": 3 } } },
+      { "label": "Höflich absagen", "result": "Kein Artikel, kein Risiko.", "fx": {} }
+    ] },
+  { "id": "gala", "from": "Metropolitan Charity Board", "subject": "Einladung zur Wohltätigkeitsgala", "text": "Ein Tisch bei der jährlichen Gala im Plaza. Halb Manhattan wird da sein.", "weight": 1,
+    "options": [
+      { "label": "Einen Tisch kaufen", "result": "Ein glanzvoller Abend. Man kennt dich jetzt.", "fx": { "cash": -25000, "repPublic": 4 } },
+      { "label": "Nur eine Spende schicken", "result": "Eine nette Dankeskarte.", "fx": { "cash": -5000, "repPublic": 1 } },
+      { "label": "Absagen", "result": "Andere glänzen ohne dich.", "fx": {} }
+    ] },
+  { "id": "praktikant", "from": "Personalabteilung", "subject": "Sohn eines Senators sucht ein Praktikum", "text": "Der Sohn von Senator Abernathy möchte ein Praktikum. Er ist, vorsichtig gesagt, nicht der Hellste.", "weight": 0.8,
+    "options": [
+      { "label": "Einstellen", "result": "Der Senator ist dankbar. Das Team stöhnt.", "fx": { "repShadow": 4, "loyalty": -3 } },
+      { "label": "Ablehnen", "result": "Der Senator vergisst so etwas nicht.", "fx": { "repShadow": -2 } }
+    ] },
+  { "id": "kaffeemaschine", "from": "Büromanagement", "subject": "Die Kaffeemaschine ist kaputt", "text": "Die Stimmung im Büro sinkt messbar. Eine italienische Siebträgermaschine kostet 6.000 $.", "weight": 0.6,
+    "options": [
+      { "label": "Die gute Maschine kaufen", "result": "Bester Espresso der Wall Street. Alle sind glücklich.", "fx": { "cash": -6000, "loyalty": 5 } },
+      { "label": "Filterkaffee reicht", "result": "Gemurre in der Küche.", "fx": { "loyalty": -2 } }
+    ] },
+  { "id": "affaere", "from": "Anonym", "subject": "Wussten Sie das?", "text": "Zwei Ihrer Mitarbeiter haben eine Affäre. Einer davon ist verheiratet. Die Gerüchteküche brodelt.", "weight": 0.6, "cond": { "minStaff": 2 },
+    "options": [
+      { "label": "Diskret ansprechen", "result": "Die Sache beruhigt sich.", "fx": { "loyalty": -1 } },
+      { "label": "Ignorieren", "result": "Es bleibt unruhig im Büro.", "fx": { "loyalty": -4 } }
+    ] },
+  { "id": "klage_kunde", "from": "Kanzlei Rubin & Hale", "subject": "Klageandrohung", "text": "Ein ehemaliger Kunde behauptet, falsch beraten worden zu sein, und fordert Schadenersatz.", "weight": 0.8,
+    "options": [
+      { "label": "Vergleich zahlen", "result": "Die Sache ist erledigt.", "fx": { "cash": -20000 } },
+      { "label": "Vor Gericht gehen", "result": "Ihr lasst es darauf ankommen.", "risk": { "chance": 0.45, "text": "Das Gericht gibt dem Kunden recht. Teuer und öffentlich.", "fx": { "cash": -45000, "repPublic": -4 } } }
+    ] },
+  { "id": "headhunter", "from": "Headhunter Rowan Pike", "subject": "Ihre Leute sind gefragt", "text": "Ich habe Angebote für mehrere Ihrer Mitarbeiter. Ich könnte sie Ihnen aber auch … nicht zeigen.", "weight": 0.7, "cond": { "minStaff": 1 },
+    "options": [
+      { "label": "Ihn bezahlen, damit er wegschaut", "result": "Pike verliert das Interesse an deinen Leuten.", "fx": { "cash": -10000, "repShadow": 1 } },
+      { "label": "Allen eine Gehaltsrunde geben", "result": "Das Team fühlt sich wertgeschätzt.", "fx": { "cash": -15000, "loyalty": 8 } },
+      { "label": "Nichts tun", "result": "Pike ruft deine Leute an.", "fx": { "loyalty": -8 } }
+    ] },
+  { "id": "spende_partei", "from": "Wahlkampfteam Gouverneur Maddox", "subject": "Unterstützung für den Wahlkampf", "text": "Der Gouverneur würde sich über eine großzügige Spende freuen. Er ist sehr zugänglich für Freunde.", "weight": 0.7,
+    "options": [
+      { "label": "Großzügig spenden", "result": "Der Gouverneur bedankt sich persönlich.", "fx": { "cash": -40000, "repShadow": 5, "repPublic": 1 } },
+      { "label": "Kleine Spende", "result": "Eine freundliche Mail vom Wahlkampfteam.", "fx": { "cash": -5000, "repShadow": 1 } },
+      { "label": "Politisch neutral bleiben", "result": "Keine Freunde, keine Feinde.", "fx": {} }
+    ] },
+  { "id": "verdaechtige_ueberweisung", "from": "Compliance-Software", "subject": "Ungewöhnliche Überweisung", "text": "Eine Zahlung über ein Konto auf den Cayman Islands ist bei uns eingegangen. Absender unbekannt, Verwendungszweck: Beratung.", "weight": 0.5, "cond": { "minShadow": 20 },
+    "options": [
+      { "label": "Behalten", "result": "Geld ist Geld.", "fx": { "cash": 30000, "repShadow": 3, "suspicion": 7 } },
+      { "label": "Zurücküberweisen und melden", "result": "Die Bank lobt eure Sorgfalt.", "fx": { "repPublic": 2, "repShadow": -3 } }
+    ] },
+  { "id": "fernseh", "from": "Business Channel 9", "subject": "Gast in der Abendsendung?", "text": "Wir suchen einen Experten für die Lage an den Märkten. Fünf Minuten live, morgen um 19 Uhr.", "weight": 0.8,
+    "options": [
+      { "label": "Zusagen und glänzen", "result": "Souverän, eloquent, gut beleuchtet.", "fx": { "repPublic": 3 }, "risk": { "chance": 0.2, "text": "Ein Versprecher geht viral. Peinlich.", "fx": { "repPublic": -5 } } },
+      { "label": "Eine Aktie empfehlen, die du selbst hältst", "result": "Der Kurs zuckt nach oben. Die Aufsicht schaut sich so etwas an.", "fx": { "repPublic": 2, "suspicion": 5, "repShadow": 2 } },
+      { "label": "Absagen", "result": "Ein anderer Experte sitzt im Studio.", "fx": {} }
+    ] },
+  { "id": "wasserrohr", "from": "Haustechnik", "subject": "Wasserrohrbruch", "text": "Im Serverraum steht das Wasser fünf Zentimeter hoch.", "weight": 0.6,
+    "options": [
+      { "label": "Sofort reparieren lassen", "result": "Teuer, aber die Server laufen.", "fx": { "cash": -9000 } },
+      { "label": "Handtücher holen", "result": "Ein Server gibt den Geist auf.", "fx": { "cash": -3000, "loyalty": -2 } }
+    ] },
+  { "id": "golfturnier", "from": "Westchester Country Club", "subject": "Einladung zum Golfturnier", "text": "Ein Flight mit zwei Bankvorständen ist noch frei.", "weight": 0.8,
+    "options": [
+      { "label": "Mitspielen", "result": "Gute Gespräche auf dem Grün.", "fx": { "cash": -3000, "repPublic": 1, "repShadow": 1, "contacts": 3 } },
+      { "label": "Keine Zeit", "result": "Vielleicht nächstes Jahr.", "fx": {} }
+    ] },
+  { "id": "erpressung", "from": "Unbekannt", "subject": "Wir wissen Bescheid", "text": "Wir haben Kopien Ihrer Handelsdaten vor bestimmten Meldungen. 50.000 $ in bar, und die Sache bleibt unter uns.", "weight": 0.6, "cond": { "minHits": 1 },
+    "options": [
+      { "label": "Zahlen", "result": "Das Geld ist weg. Ob die Kopien es auch sind, weiß niemand.", "fx": { "cash": -50000, "repShadow": 1 }, "risk": { "chance": 0.3, "text": "Sie melden sich wieder. Diesmal wollen sie mehr.", "fx": { "cash": -50000 } } },
+      { "label": "Zur Polizei gehen", "result": "Die Polizei ermittelt, die Aufsicht liest mit.", "fx": { "suspicion": 8, "repPublic": 1 } },
+      { "label": "Ignorieren", "result": "Ein Umschlag landet bei der Aufsicht.", "risk": { "chance": 0.6, "text": "Die Unterlagen sind bei der Finanzaufsicht angekommen.", "fx": { "suspicion": 14 } } }
+    ] },
+  { "id": "uni_vortrag", "from": "Columbia Business School", "subject": "Gastvortrag", "text": "Ob Sie vor Studierenden über Ihre Karriere sprechen möchten?", "weight": 0.6,
+    "options": [
+      { "label": "Zusagen", "result": "Volle Aula. Ein paar Talente wollen sich bewerben.", "fx": { "repPublic": 2 } },
+      { "label": "Absagen", "result": "Keine Zeit für Nachwuchs.", "fx": {} }
+    ] },
+  { "id": "bankkredit", "from": "First Harbor Bank", "subject": "Überprüfung Ihrer Kreditlinie", "text": "Die Bank möchte Ihre Kreditlinie neu bewerten und bittet um aktuelle Unterlagen.", "weight": 0.6,
+    "options": [
+      { "label": "Alles offenlegen", "result": "Die Bank ist zufrieden.", "fx": { "cash": -2000 } },
+      { "label": "Die Zahlen etwas schöner machen", "result": "Die Bank ist begeistert.", "fx": { "repShadow": 2 }, "risk": { "chance": 0.25, "text": "Ein Prüfer der Bank merkt etwas. Unangenehme Fragen.", "fx": { "suspicion": 8, "repPublic": -3 } } }
+    ] },
+  { "id": "konkurrent_abwerben", "from": "Elena Vance", "subject": "Ein Wechselangebot", "text": "Ich bin Top-Analystin bei einem Konkurrenten und unzufrieden. Ich bringe meine Kundenliste mit.", "weight": 0.5,
+    "options": [
+      { "label": "Kundenliste nehmen", "result": "Neue Kontakte, aber das ist streng genommen Diebstahl.", "fx": { "repShadow": 3, "repPublic": 1, "suspicion": 3 } },
+      { "label": "Ablehnen", "result": "Du bleibst sauber.", "fx": { "repPublic": 1 } }
+    ] },
+  { "id": "betriebsfeier", "from": "Büromanagement", "subject": "Weihnachtsfeier", "text": "Wie groß soll die Feier dieses Jahr werden?", "weight": 0.6, "cond": { "minStaff": 1 },
+    "options": [
+      { "label": "Rooftop-Party mit Band", "result": "Legendär. Man redet noch Wochen darüber.", "fx": { "cash": -20000, "loyalty": 10 } },
+      { "label": "Pizza im Büro", "result": "Nett, aber kein Highlight.", "fx": { "cash": -1500, "loyalty": 2 } },
+      { "label": "Ausfallen lassen", "result": "Enttäuschte Gesichter.", "fx": { "loyalty": -6 } }
+    ] },
+  { "id": "whistleblower_intern", "from": "Interne Hotline", "subject": "Ein Mitarbeiter will reden", "text": "Jemand aus dem Team hat sich über die Hotline gemeldet: Er macht sich Sorgen über bestimmte Trades.", "weight": 0.6, "cond": { "minStaff": 1, "minHits": 1 },
+    "options": [
+      { "label": "Zuhören und Besserung versprechen", "result": "Die Lage beruhigt sich.", "fx": { "loyalty": 3 } },
+      { "label": "Mit Bonus ruhigstellen", "result": "Schweigegeld wirkt. Vorerst.", "fx": { "cash": -20000, "repShadow": 2 } },
+      { "label": "Ignorieren", "result": "Die Sorge bleibt.", "risk": { "chance": 0.4, "text": "Der Mitarbeiter hat mit der Aufsicht gesprochen.", "fx": { "suspicion": 10 } } }
+    ] },
+  { "id": "auszeichnung", "from": "Wall Street Awards", "subject": "Nominierung als Aufsteiger des Jahres", "text": "Die Kanzlei ist nominiert. Für den Abend fallen Gebühren und Lobbyarbeit an.", "weight": 0.5, "cond": { "minRep": 30 },
+    "options": [
+      { "label": "Kampagne fahren", "result": "Gewonnen! Die Trophäe steht im Empfang.", "fx": { "cash": -30000, "repPublic": 6 } },
+      { "label": "Einfach hingehen", "result": "Ein anderer gewinnt, aber die Nominierung zählt.", "fx": { "repPublic": 2 } }
+    ] },
+  { "id": "falscher_tipp_presse", "from": "Financial Ledger", "subject": "Bitte um Stellungnahme", "text": "Wir berichten über auffällige Trades vor Übernahmen. Ihre Kanzlei wird in Unterlagen erwähnt.", "weight": 0.7, "cond": { "minSusLevel": 1 },
+    "options": [
+      { "label": "Kein Kommentar", "result": "Der Artikel erscheint mit dem Satz: Die Kanzlei wollte sich nicht äußern.", "fx": { "repPublic": -2 } },
+      { "label": "Anwälte drohen lassen", "result": "Die Zeitung zieht den Namen zurück.", "fx": { "cash": -15000, "repShadow": 1 } },
+      { "label": "Offensiv dementieren", "result": "Ein deutliches Dementi.", "risk": { "chance": 0.4, "text": "Das Dementi lässt sich widerlegen. Jetzt sieht es noch schlechter aus.", "fx": { "repPublic": -5, "suspicion": 5 } } }
+    ] },
+  { "id": "durchsuchung", "from": "Finanzaufsicht, Ermittlungsabteilung", "subject": "Durchsuchung der Geschäftsräume", "text": "Ermittler stehen mit einem Durchsuchungsbeschluss am Empfang. Sie wollen Rechner und Akten mitnehmen.", "weight": 1.5, "cond": { "minSusLevel": 3 },
+    "options": [
+      { "label": "Kooperieren", "result": "Die Ermittler nehmen mit, was sie finden. Es ist weniger, als du befürchtet hast.", "fx": { "suspicion": 2, "loyalty": -4 } },
+      { "label": "Anwälte rufen und blockieren", "result": "Die Durchsuchung verzögert sich um Stunden.", "fx": { "cash": -25000, "suspicion": 4 } },
+      { "label": "Festplatten vorher löschen lassen", "result": "Ein Mitarbeiter verschwindet mit dem Schredder.", "risk": { "chance": 0.5, "text": "Die Ermittler finden Spuren der Löschung. Behinderung der Justiz.", "fx": { "suspicion": 15 } }, "fx": { "suspicion": -5, "repShadow": 2 } }
+    ] },
+  { "id": "vorladung", "from": "Staatsanwaltschaft Southern District", "subject": "Vorladung zur Vernehmung", "text": "Sie werden als Zeuge zu bestimmten Handelsgeschäften vernommen.", "weight": 1.2, "cond": { "minSusLevel": 2 },
+    "options": [
+      { "label": "Mit Anwalt erscheinen", "result": "Du sagst wenig, aber nichts Falsches.", "fx": { "cash": -15000, "suspicion": -3 } },
+      { "label": "Allein erscheinen und erklären", "result": "Du redest viel.", "risk": { "chance": 0.45, "text": "Ein Widerspruch in deiner Aussage fällt auf.", "fx": { "suspicion": 8 } } },
+      { "label": "Das Aussageverweigerungsrecht nutzen", "result": "Legal, aber es wirkt nicht gut.", "fx": { "suspicion": 2, "repPublic": -1 } }
+    ] },
+  { "id": "kontaktbitte", "from": "Ein alter Bekannter", "subject": "Kannst du mir einen Gefallen tun?", "text": "Meine Tochter braucht einen Job. Ein Wort von dir würde reichen.", "weight": 0.8,
+    "options": [
+      { "label": "Helfen", "result": "Er ist dir etwas schuldig.", "fx": { "contacts": 4, "repShadow": 1 } },
+      { "label": "Ablehnen", "result": "Er ist enttäuscht.", "fx": { "contacts": -2 } }
+    ] },
+  { "id": "yacht_einladung", "from": "Boyd Tillman", "subject": "Wochenende auf der Yacht", "text": "Ein Wochenende vor den Hamptons. Viele wichtige Leute, viel Champagner.", "weight": 0.6,
+    "options": [
+      { "label": "Zusagen", "result": "Neue Kontakte, alte Sorgen vergessen.", "fx": { "repShadow": 2, "contacts": 3, "loyalty": -1 } },
+      { "label": "Lieber arbeiten", "result": "Das Team ist beeindruckt.", "fx": { "loyalty": 2 } }
+    ] },
+  { "id": "spekulantenfehler", "from": "Handelsabteilung", "subject": "Fehlorder bei der Bank", "text": "Die Bank hat dir versehentlich 25.000 $ zu viel gutgeschrieben.", "weight": 0.5,
+    "options": [
+      { "label": "Behalten und hoffen", "result": "Die Bank merkt nichts.", "risk": { "chance": 0.5, "text": "Die Bank bucht zurück und beschwert sich.", "fx": { "cash": -25000, "repPublic": -2 } }, "fx": { "cash": 25000 } },
+      { "label": "Melden", "result": "Die Bank bedankt sich.", "fx": { "repPublic": 1 } }
+    ] },
+  { "id": "kunstkauf", "from": "Galerie Achterberg", "subject": "Ein Bild für die Lobby", "text": "Ein großformatiges Werk eines aufstrebenden Malers. Es würde Eindruck machen.", "weight": 0.5,
+    "options": [
+      { "label": "Kaufen", "result": "Besucher bleiben davor stehen.", "fx": { "cash": -18000, "repPublic": 2 } },
+      { "label": "Nicht kaufen", "result": "Die Wand bleibt weiß.", "fx": {} }
+    ] },
+  { "id": "umweltaktivisten", "from": "Climate Action NYC", "subject": "Protest vor dem Gebäude", "text": "Aktivisten protestieren gegen deine Investitionen in Ölwerte.", "weight": 0.5,
+    "options": [
+      { "label": "Mit ihnen reden", "result": "Ein Foto mit den Aktivisten macht die Runde.", "fx": { "repPublic": 2 } },
+      { "label": "Sicherheitsdienst rufen", "result": "Hässliche Bilder in den Nachrichten.", "fx": { "repPublic": -3 } }
+    ] },
+  { "id": "datenleck_angebot", "from": "Anonym", "subject": "Quartalszahlen vorab", "text": "Ich arbeite in der Druckerei, die die Quartalsberichte druckt. Für 20.000 $ bekommst du die Zahlen vorab.", "weight": 0.6, "cond": { "minShadow": 10 },
+    "options": [
+      { "label": "Kaufen", "result": "Ein Umschlag mit Zahlen. Damit zu handeln wäre Insiderhandel.", "fx": { "cash": -20000, "repShadow": 3, "suspicion": 5, "tip": 1 } },
+      { "label": "Ablehnen", "result": "Du hast das nie gelesen.", "fx": {} }
+    ] },
+  { "id": "fehlbuchung_mitarbeiter", "from": "Buchhaltung", "subject": "Ein Mitarbeiter hat Spesen gefälscht", "text": "Es geht um 8.000 $ für Restaurants, die nie besucht wurden.", "weight": 0.6, "cond": { "minStaff": 1 },
+    "options": [
+      { "label": "Abmahnen", "result": "Der Mitarbeiter zahlt zurück. Die Stimmung ist angespannt.", "fx": { "loyalty": -2, "cash": 8000 } },
+      { "label": "Durchgehen lassen", "result": "Großzügig. Vielleicht zu großzügig.", "fx": { "loyalty": 2 } }
+    ] },
+  { "id": "investor_dinner", "from": "Investor Relations", "subject": "Jahresdinner mit den Investoren", "text": "Die Investoren erwarten ein Dinner und einen Ausblick.", "weight": 1, "cond": { "investors": true },
+    "options": [
+      { "label": "Großes Dinner im Le Bernardin", "result": "Die Investoren fühlen sich geschätzt.", "fx": { "cash": -15000, "trust": 8 } },
+      { "label": "Ehrlicher Ausblick per Video", "result": "Sachlich, günstig.", "fx": { "trust": 2 } },
+      { "label": "Rekordrenditen in Aussicht stellen", "result": "Die Stimmung ist euphorisch.", "fx": { "trust": 10 }, "risk": { "chance": 0.35, "text": "Ein Investor erinnert sich später sehr genau an deine Worte.", "fx": { "trust": -15, "repPublic": -2 } } }
+    ] },
+  { "id": "investor_beschwerde", "from": "Investor Relations", "subject": "Ein Investor beschwert sich über Spesen", "text": "Warum zahlen wir eure Golfrunden mit?", "weight": 0.7, "cond": { "investors": true },
+    "options": [
+      { "label": "Spesen aus eigener Tasche zurückzahlen", "result": "Der Investor ist besänftigt.", "fx": { "cash": -10000, "trust": 6 } },
+      { "label": "Erklären, dass das Geschäft so läuft", "result": "Er grummelt.", "fx": { "trust": -4 } }
+    ] },
+  { "id": "rivalen_spion", "from": "Sicherheitsdienst", "subject": "Spion im Haus?", "text": "Ein Reinigungsangestellter hat Unterlagen fotografiert. Er arbeitet vermutlich für einen Konkurrenten.", "weight": 0.6,
+    "options": [
+      { "label": "Anzeigen", "result": "Die Polizei übernimmt.", "fx": { "repPublic": 1 } },
+      { "label": "Ihn umdrehen", "result": "Er liefert jetzt Informationen über die Konkurrenz.", "fx": { "repShadow": 3, "suspicion": 2, "rivalHostility": 10 } }
+    ] },
+  { "id": "notfall_familie", "from": "Ein Mitarbeiter", "subject": "Familiärer Notfall", "text": "Meine Mutter liegt im Krankenhaus. Ich brauche zwei Wochen frei.", "weight": 0.6, "cond": { "minStaff": 1 },
+    "options": [
+      { "label": "Freigeben, bei vollem Gehalt", "result": "Er wird das nie vergessen.", "fx": { "loyalty": 6, "cash": -5000 } },
+      { "label": "Nur unbezahlt", "result": "Er nimmt es hin, aber man merkt es.", "fx": { "loyalty": -4 } }
+    ] },
+  { "id": "kryptobetrug", "from": "Kyle Brennan-Shaw", "subject": "Ein Token, das dich reich macht", "text": "Ich bringe nächsten Monat einen Token heraus. Du kriegst einen Teil vorab, wenn du ihn in deinem Netzwerk empfiehlst.", "weight": 0.4, "cond": { "minShadow": 15 },
+    "options": [
+      { "label": "Mitmachen", "result": "Ein schneller Gewinn.", "fx": { "cash": 40000, "repShadow": 3 }, "risk": { "chance": 0.4, "text": "Der Token bricht ein, geprellte Anleger klagen. Dein Name taucht auf.", "fx": { "repPublic": -6, "suspicion": 8 } } },
+      { "label": "Finger weg", "result": "Kluge Entscheidung.", "fx": {} }
+    ] },
+  { "id": "fusion_einladung", "from": "Harold Wexler", "subject": "Ein Rat unter vier Augen", "text": "Ich höre, du arbeitest zu viel. Komm auf einen Drink vorbei.", "weight": 0.5,
+    "options": [
+      { "label": "Hingehen", "result": "Harold erzählt Geschichten aus den Achtzigern. Du gehst entspannter heim.", "fx": { "loyalty": 1, "repPublic": 1 } },
+      { "label": "Keine Zeit", "result": "Harold versteht das.", "fx": {} }
+    ] },
+  { "id": "bueroerweiterung", "from": "Hausverwaltung", "subject": "Nachbarbüro frei", "text": "Das Büro nebenan wird frei. Mehr Platz, aber höhere Kosten.", "weight": 0.4,
+    "options": [
+      { "label": "Für Besprechungen mieten", "result": "Endlich ein richtiger Konferenzraum. Mandanten sind beeindruckt.", "fx": { "cash": -20000, "repPublic": 2 } },
+      { "label": "Ablehnen", "result": "Es bleibt eng.", "fx": {} }
+    ] },
+  { "id": "sec_routine", "from": "Finanzaufsicht", "subject": "Routineanfrage", "text": "Im Rahmen einer Branchenstudie bitten wir um eine Übersicht Ihrer größten Positionen.", "weight": 0.7,
+    "options": [
+      { "label": "Sauber beantworten", "result": "Keine Rückfragen.", "fx": { "suspicion": -2 } },
+      { "label": "Unvollständig beantworten", "result": "Die Aufsicht hakt nach.", "fx": { "suspicion": 4 } }
+    ] },
+  { "id": "medienpartner", "from": "Wall Street Weekly", "subject": "Kolumne gesucht", "text": "Wir suchen einen Kolumnisten für die Wochenendausgabe.", "weight": 0.5, "cond": { "minRep": 25 },
+    "options": [
+      { "label": "Kolumne schreiben", "result": "Jede Woche dein Name in der Zeitung.", "fx": { "repPublic": 4, "loyalty": -1 } },
+      { "label": "Ablehnen", "result": "Zu viel Arbeit.", "fx": {} }
+    ] },
+  { "id": "bestechung_beamter", "from": "Ein Mitarbeiter der Aufsicht", "subject": "Ich könnte helfen", "text": "Gegen eine Spende an meine „Stiftung“ könnte Ihre Akte etwas dünner werden.", "weight": 0.8, "cond": { "minSusLevel": 2, "minShadow": 15 },
+    "options": [
+      { "label": "Zahlen", "result": "Die Akte wird dünner.", "fx": { "cash": -60000, "suspicion": -15, "repShadow": 4 }, "risk": { "chance": 0.3, "text": "Es war eine Falle der internen Ermittler.", "fx": { "suspicion": 30 } } },
+      { "label": "Melden", "result": "Die Aufsicht schätzt deine Ehrlichkeit.", "fx": { "suspicion": -5, "repShadow": -4 } },
+      { "label": "Ignorieren", "result": "Du hast die Mail nie gesehen.", "fx": {} }
+    ] },
+  { "id": "zeitung_lob", "from": "Financial Ledger", "subject": "Liste der 40 unter 40", "text": "Wir würden dich gern in unsere Liste aufnehmen. Dafür brauchen wir ein Foto und ein kurzes Interview.", "weight": 0.5, "cond": { "minRep": 20 },
+    "options": [
+      { "label": "Mitmachen", "result": "Platz 23. Nicht schlecht.", "fx": { "repPublic": 3 } },
+      { "label": "Lieber im Schatten bleiben", "result": "Wer unsichtbar ist, wird nicht geprüft.", "fx": { "suspicion": -2 } }
+    ] },
+  { "id": "gewerkschaft", "from": "Betriebsrat", "subject": "Forderung nach festen Arbeitszeiten", "text": "Das Team möchte, dass Nachtschichten bezahlt werden.", "weight": 0.5, "cond": { "minStaff": 3 },
+    "options": [
+      { "label": "Zustimmen", "result": "Die Stimmung steigt, die Kosten auch.", "fx": { "loyalty": 7, "cash": -12000 } },
+      { "label": "Ablehnen", "result": "Unmut im Team.", "fx": { "loyalty": -6 } }
+    ] },
+  { "id": "konferenz", "from": "Davos-Komitee", "subject": "Einladung nach Davos", "text": "Ein Podium beim Wirtschaftsforum, neben einem Notenbanker.", "weight": 0.4, "cond": { "minStage": 2 },
+    "options": [
+      { "label": "Hinfliegen", "result": "Der Notenbanker lässt eine interessante Bemerkung fallen.", "fx": { "cash": -40000, "repPublic": 4, "contacts": 3 } },
+      { "label": "Absagen", "result": "Davos ohne dich.", "fx": {} }
+    ] },
+  { "id": "wohltat_stipendium", "from": "Harlem Youth Foundation", "subject": "Stipendienprogramm", "text": "Mit 30.000 $ könnten zehn Jugendliche ein Jahr lang Nachhilfe bekommen.", "weight": 0.5,
+    "options": [
+      { "label": "Finanzieren", "result": "Ein Lokalartikel lobt die Kanzlei.", "fx": { "cash": -30000, "repPublic": 3 } },
+      { "label": "Ablehnen", "result": "Vielleicht später.", "fx": {} }
+    ] },
+  { "id": "konkurrent_pleite", "from": "Insolvenzverwalter", "subject": "Möbel und Kundenlisten einer insolventen Kanzlei", "text": "Eine kleine Kanzlei ist pleite. Ihre Kundenliste steht zum Verkauf.", "weight": 0.4,
+    "options": [
+      { "label": "Kaufen", "result": "Neue Kontakte im Adressbuch.", "fx": { "cash": -15000, "contacts": 4, "repPublic": 1 } },
+      { "label": "Nicht kaufen", "result": "Ein anderer greift zu.", "fx": {} }
+    ] },
+  { "id": "schwarzgeld_kunde", "from": "Ein Kunde aus Miami", "subject": "Bargeld anlegen", "text": "Ich habe zwei Millionen in bar. Woher, ist nicht so wichtig. Können Sie das für mich anlegen?", "weight": 0.5, "cond": { "minShadow": 30 },
+    "options": [
+      { "label": "Annehmen", "result": "Das Geld fließt durch unsere Konten. Die Provision ist fürstlich.", "fx": { "cash": 60000, "repShadow": 6, "suspicion": 12 } },
+      { "label": "Ablehnen", "result": "Er geht. Vielleicht zu einem Konkurrenten.", "fx": {} }
+    ] },
+  { "id": "server_upgrade", "from": "IT-Dienstleister", "subject": "Schnellere Handelsrechner", "text": "Neue Rechner verkürzen die Orderausführung um Millisekunden.", "weight": 0.4,
+    "options": [
+      { "label": "Kaufen", "result": "Die Trader jubeln.", "fx": { "cash": -25000, "loyalty": 3 } },
+      { "label": "Die alten reichen", "result": "Alles bleibt, wie es ist.", "fx": {} }
+    ] },
+  { "id": "aufsicht_lob", "from": "Finanzaufsicht", "subject": "Prüfung abgeschlossen", "text": "Unsere Prüfung Ihrer Kanzlei ist ohne wesentliche Beanstandungen abgeschlossen.", "weight": 0.6, "cond": { "maxSusLevel": 0 },
+    "options": [
+      { "label": "Erleichtert weiterarbeiten", "result": "Ein gutes Gefühl.", "fx": { "repPublic": 1 } }
+    ] },
+  { "id": "nachbar_lärm", "from": "Hausverwaltung", "subject": "Baustelle im Stockwerk darüber", "text": "Drei Wochen Presslufthammer. Wir können euch für die Zeit Ausweichbüros anbieten.", "weight": 0.4,
+    "options": [
+      { "label": "Ausweichbüros nehmen", "result": "Ruhe, aber teuer.", "fx": { "cash": -8000 } },
+      { "label": "Ohrstöpsel verteilen", "result": "Das Team leidet.", "fx": { "loyalty": -4 } }
+    ] },
+  { "id": "promi_kunde", "from": "Agentur eines Rappers", "subject": "Vermögensberatung gesucht", "text": "Unser Klient hat gerade einen großen Vertrag unterschrieben und sucht Berater, die zu ihm passen.", "weight": 0.4,
+    "options": [
+      { "label": "Annehmen", "result": "Ein Promi im Kundenstamm. Die Presse liebt es.", "fx": { "cash": 15000, "repPublic": 3 } },
+      { "label": "Ablehnen", "result": "Zu viel Trubel.", "fx": {} }
+    ] },
+  { "id": "kontakt_verhaftet", "from": "Nachrichtenagentur", "subject": "Festnahme in der Finanzszene", "text": "Ein Bekannter aus deinem Netzwerk wurde wegen Insiderhandels festgenommen. Er könnte reden.", "weight": 0.6, "cond": { "minHits": 1 },
+    "options": [
+      { "label": "Seine Anwälte bezahlen", "result": "Er hält dicht.", "fx": { "cash": -40000, "repShadow": 3 } },
+      { "label": "Abstand halten", "result": "Du hoffst, dass er schweigt.", "risk": { "chance": 0.45, "text": "Er hat einen Deal mit der Staatsanwaltschaft gemacht und dich erwähnt.", "fx": { "suspicion": 15 } } }
+    ] },
+  { "id": "rating", "from": "Moody Ratings", "subject": "Rating für den Fonds", "text": "Wir bieten ein offizielles Rating an. Ein gutes Rating zieht Investoren an.", "weight": 0.4, "cond": { "minStage": 1 },
+    "options": [
+      { "label": "Rating kaufen", "result": "AA. Die Investoren sind beeindruckt.", "fx": { "cash": -30000, "repPublic": 3, "trust": 4 } },
+      { "label": "Kein Rating", "result": "Es geht auch so.", "fx": {} }
+    ] },
+  { "id": "mitarbeiter_burnout", "from": "Ein Mitarbeiter", "subject": "Ich kann nicht mehr", "text": "Die letzten Wochen waren zu viel. Ich brauche eine Pause oder ich kündige.", "weight": 0.5, "cond": { "minStaff": 2 },
+    "options": [
+      { "label": "Eine Woche Urlaub", "result": "Erholt zurück.", "fx": { "loyalty": 4 } },
+      { "label": "Durchhalten verlangen", "result": "Die Stimmung kippt.", "fx": { "loyalty": -7 } }
+    ] },
+  { "id": "staatsfonds", "from": "Ein Staatsfonds aus dem Golf", "subject": "Interesse an einer Kooperation", "text": "Wir suchen Partner für Investments in Nordamerika. Ein erstes Treffen in Dubai?", "weight": 0.3, "cond": { "minStage": 2 },
+    "options": [
+      { "label": "Hinfliegen", "result": "Ein vielversprechender Anfang. Die Branche spricht darüber.", "fx": { "cash": -25000, "repPublic": 4, "repShadow": 2 } },
+      { "label": "Ablehnen", "result": "Zu weit weg.", "fx": {} }
+    ] }
+]

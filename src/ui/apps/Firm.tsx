@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { formatShortDate } from '../../sim/calendar';
 import { STAGES, fundReturn, investorCapital, nav, nextStageRequirements, playerWealth, repLabel, stage, upgrade } from '../../sim/firm';
 import { bigMoney, money, pct } from '../../sim/format';
+import { scale } from '../../sim/incidents';
+import { PEACE_COST, RUMOR_COST, STYLE_INFO, league, makePeace, reportRival, spreadRumor, type RivalResult } from '../../sim/rivals';
 import { payroll } from '../../sim/staff';
 import { equity } from '../../sim/trading';
 import { useGame, useStore } from '../../store';
@@ -38,6 +40,7 @@ export function Firm() {
             </h2>
           )}
           <p className="muted">{st.name} · {st.office}</p>
+          <p className="muted small">Geführt von {g.boss.name} (das bist du){g.boss.generation > 1 ? ` (${g.boss.generation}. Chef, ${g.boss.convictions} Verurteilung${g.boss.convictions === 1 ? '' : 'en'} im Haus)` : ''}</p>
         </div>
       </header>
 
@@ -92,6 +95,8 @@ export function Firm() {
         </>
       )}
 
+      <Rivals />
+
       <h3>Was du anderen erzählt hast</h3>
       {g.lies.length === 0 ? (
         <p className="muted small">Bisher keine Übertreibungen. Wer im Gespräch übertreibt, findet die Behauptung hier wieder.</p>
@@ -120,5 +125,70 @@ function Rep({ label, value, text, shadow }: { label: string; value: number; tex
       <span className="meter"><i style={{ width: `${value}%` }} /></span>
       <p className="muted small">{shadow ? '' : repLabel(value) + '. '}{text}</p>
     </div>
+  );
+}
+
+function Rivals() {
+  const g = useGame();
+  const act = useStore((s) => s.act);
+  const toast = useStore((s) => s.toast);
+  const rows = league(g);
+  const k = scale(g);
+  const run = (fn: () => RivalResult) => {
+    const r = act(fn)!;
+    toast(r.msg, r.ok);
+  };
+  return (
+    <>
+      <h3>Konkurrenz</h3>
+      <div className="scroll">
+        <table className="league">
+          <thead>
+            <tr><th>#</th><th>Kanzlei</th><th className="r">Kapital</th><th className="r">Ruf</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.id} className={r.me ? 'me' : ''}>
+                <td>{i + 1}</td>
+                <td>{r.name}</td>
+                <td className="r">{bigMoney(r.capital)}</td>
+                <td className="r">{Math.round(r.rep)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {g.rivals.filter((r) => r.alive).map((r) => {
+        const wait = r.cooldown - g.day;
+        return (
+          <article key={r.id} className={`rival ${r.style}`}>
+            <header>
+              <strong>{r.name}</strong>
+              <span className="muted small">{r.boss} · {STYLE_INFO[r.style].label}</span>
+            </header>
+            <p className="muted small">{STYLE_INFO[r.style].goal}</p>
+            <div className="rival-meters">
+              <span className="small">Feindseligkeit</span>
+              <span className={`meter ${r.hostility > 60 ? 'low' : ''}`}><i style={{ width: `${r.hostility}%` }} /></span>
+              <span className="small">Verdacht der Aufsicht</span>
+              <span className="meter"><i style={{ width: `${r.suspicion}%` }} /></span>
+            </div>
+            <p className="small">Zuletzt: {r.lastMove}</p>
+            <div className="row wrap">
+              <button className="btn small" disabled={wait > 0} onClick={() => run(() => spreadRumor(g, r.id))} title="Schadet seinem Ruf und Kapital, macht ihn aber wütend. Die Spur kann zu dir führen.">
+                Gerücht streuen ({money(RUMOR_COST * k)})
+              </button>
+              <button className="btn small" disabled={wait > 0} onClick={() => run(() => makePeace(g, r.id))} title="Senkt die Feindseligkeit.">
+                Abendessen ({money(PEACE_COST * k)})
+              </button>
+              <button className="btn small ghost" disabled={wait > 0 || r.suspicion < 40} onClick={() => run(() => reportRival(g, r.id))} title="Geht erst, wenn gegen ihn schon etwas vorliegt (Verdacht ab 40). Im Hinterzimmer mag man keine Petzen.">
+                Bei der Aufsicht melden
+              </button>
+              {wait > 0 && <span className="muted small">wieder möglich in {wait} {wait === 1 ? 'Tag' : 'Tagen'}</span>}
+            </div>
+          </article>
+        );
+      })}
+    </>
   );
 }

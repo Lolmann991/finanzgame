@@ -2,7 +2,7 @@ import people from '../data/people.json';
 import { scheduleEvent } from './events';
 import { ROLE_LABEL, addRep, hasRole, power } from './firm';
 import { addMail } from './log';
-import { company } from './market';
+import { company, stocks } from './market';
 import { between, intBetween, newId, pick, rand } from './rng';
 import { staffWitness } from './staff';
 import { addSuspicion } from './suspicion';
@@ -53,7 +53,7 @@ function freeCompanies(g: GameState, exclude: (string | null)[] = []) {
     ...g.events.filter((e) => !e.published && e.companyId).map((e) => e.companyId!),
     ...g.mandates.filter((m) => m.status === 'aktiv' || m.status === 'angebot').flatMap((m) => [m.companyId, m.clientCompanyId]),
   ]);
-  return g.companies.filter((c) => !busy.has(c.id) && !exclude.includes(c.id));
+  return stocks(g).filter((c) => !busy.has(c.id) && !exclude.includes(c.id));
 }
 
 const round = (v: number) => Math.round(v / 1000) * 1000;
@@ -97,7 +97,7 @@ export function offerMandate(g: GameState, kind?: MandateKind): Mandate | null {
     });
   }
   if (k === 'gutachten') {
-    const c = pick(g, g.companies);
+    const c = pick(g, stocks(g));
     const client = pick(g, people.privateClients.slice(0, 1).concat(['Ein Pensionsfonds aus Ohio', 'Die Hausbank von ' + c.name, 'Ein Konsortium aus Boston']));
     return push(g, {
       ...base,

@@ -4,9 +4,12 @@ import { formatClock, formatDate } from '../sim/calendar';
 import { bigMoney, money, pct } from '../sim/format';
 import { fundReturn, stage } from '../sim/firm';
 import { LEVELS } from '../sim/suspicion';
+import { stocks } from '../sim/market';
+import { Trial } from './Trial';
 import { equity } from '../sim/trading';
 import { useGame, useStore, type AppId } from '../store';
 import { Contacts } from './apps/Contacts';
+import { Deals } from './apps/Deals';
 import { Firm } from './apps/Firm';
 import { Investors } from './apps/Investors';
 import { Mandates } from './apps/Mandates';
@@ -33,6 +36,7 @@ export const APPS: { id: AppId; title: string; key: string; w: number; h: number
   { id: 'staff', title: 'Personal', key: 'p', w: 760, h: 600 },
   { id: 'mandates', title: 'Mandate', key: 'a', w: 640, h: 600 },
   { id: 'investors', title: 'Investoren', key: 'i', w: 820, h: 600 },
+  { id: 'deals', title: 'Beteiligungen', key: 't', w: 760, h: 640 },
   { id: 'tutorial', title: 'Erste Woche', key: 'e', w: 340, h: 470 },
 ];
 
@@ -47,6 +51,7 @@ const CONTENT: Record<AppId, () => React.JSX.Element> = {
   staff: Staff,
   mandates: Mandates,
   investors: Investors,
+  deals: Deals,
   tutorial: Tutorial,
 };
 
@@ -100,7 +105,8 @@ export function Desktop() {
       if (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       // Im Gespräch gelten keine Kürzel.
-      if (useStore.getState().game?.dialogue) return;
+      const cur = useStore.getState().game;
+      if (cur?.dialogue || cur?.trial?.pending) return;
       if (e.key === ' ') {
         e.preventDefault();
         act((g) => (g.paused = !g.paused));
@@ -125,6 +131,7 @@ export function Desktop() {
   const offers = g.mandates.filter((m) => m.status === 'angebot').length;
   const prospects = g.investors.filter((i) => i.status === 'interessent' && i.retryDay <= g.day).length;
   const unhappy = g.staff.filter((e) => e.loyalty < 30).length;
+  const dealNews = g.ventures.filter((v) => v.exitOffer || (v.status === 'markt' && v.dd === 'fertig')).length;
   const eq = equity(g);
 
   return (
@@ -150,6 +157,7 @@ export function Desktop() {
           ))}
         </div>
         {g.dialogue && !g.gameOver && <DialogueView />}
+        {g.trial?.pending && !g.dialogue && <Trial />}
         {g.gameOver && <GameOver />}
       </div>
       <nav className="dock" aria-label="Programme">
@@ -166,6 +174,7 @@ export function Desktop() {
             {a.id === 'risk' && g.suspicionLevel > 0 && <b className="badge warn">{Math.round(g.suspicion)}</b>}
             {a.id === 'mandates' && offers > 0 && <b className="badge">{offers}</b>}
             {a.id === 'investors' && prospects > 0 && <b className="badge">{prospects}</b>}
+            {a.id === 'deals' && dealNews > 0 && <b className="badge">{dealNews}</b>}
             {a.id === 'staff' && unhappy > 0 && <b className="badge warn" title="Unzufriedene Mitarbeiter">{unhappy}</b>}
           </button>
         ))}
@@ -202,6 +211,14 @@ function MenuBar() {
         )}
         <span className="mb-date">{formatDate(g.day)}</span>
         <span className="mb-clock">{formatClock(g.tick)}</span>
+        {g.crisis && g.day >= g.crisis.startDay && (
+          <button className={`mb-crisis ${g.day < g.crisis.endDay ? '' : 'calm'}`} onClick={() => open('news')} title={g.day < g.crisis.endDay ? 'Eine Krise bewegt die Märkte.' : 'Die Krise ist vorbei, die Märkte erholen sich.'}>
+            {g.day < g.crisis.endDay ? g.crisis.name : `Nach: ${g.crisis.name}`}
+          </button>
+        )}
+        {g.trial && g.trial.verdict === 'offen' && (
+          <span className="mb-crisis trial" title="Der Prozess läuft">Prozess · Tag {g.trial.hearing + 1} von 3</span>
+        )}
       </div>
       <div className="mb-mid">
         <span className="mb-label">{stage(g).name} · Kapital</span>
@@ -252,7 +269,7 @@ function Ticker() {
         {items.length === 0 && <span className="tk">Ruhiger Handelsbeginn an der Wall Street.</span>}
       </div>
       <div className="ticker-quotes">
-        {g.companies.map((c) => {
+        {stocks(g).map((c) => {
           const ch = c.open ? c.price / c.open - 1 : 0;
           return (
             <span key={c.id} className={ch >= 0 ? 'up' : 'down'}>
@@ -270,18 +287,22 @@ function GameOver() {
   const newGame = useStore((s) => s.newGame);
   const quit = useStore((s) => s.quit);
   const bankrupt = g.gameOver?.reason === 'bankrott';
+  const gens = g.boss.generation;
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="go-title">
       <div className="overlay-card">
-        <h2 id="go-title">{bankrupt ? 'Bankrott' : 'Anklage erhoben'}</h2>
+        <h2 id="go-title">{bankrupt ? 'Bankrott' : 'Lizenz entzogen'}</h2>
         <p>
           {bankrupt
-            ? 'Der Margin Call hat das letzte Kapital aufgezehrt. Die Bank schließt die Konten, die Kanzlei ist am Ende.'
-            : 'Die Finanzaufsicht hat genug Beweise gesammelt. Die Staatsanwaltschaft erhebt Anklage wegen Insiderhandels. Für dich ist das Spiel hier vorbei.'}
+            ? 'Das Kapital ist aufgezehrt. Die Bank schließt die Konten, die Kanzlei ist am Ende.'
+            : `${g.trial?.accused ?? g.boss.name} ist verurteilt. Nach der zweiten Verurteilung im Haus entzieht die Aufsicht ${g.firm.name} die Lizenz. Die Türen bleiben zu.`}
         </p>
         <p className="hint">
-          Durchgehalten bis {formatDate(g.gameOver?.day ?? g.day)}. Ein Prozess als eigenes Kapitel und ein Neustart mit Nachfolger kommen in Phase 3.
+          Durchgehalten bis {formatDate(g.gameOver?.day ?? g.day)}{gens > 1 ? `, mit ${gens} Chefs` : ''}. Höchste Stufe: {stage(g).name}.
         </p>
+        {g.trial && g.trial.log.length > 0 && (
+          <ul className="trial-log small">{g.trial.log.map((l, i) => <li key={i}>{l}</li>)}</ul>
+        )}
         <div className="row">
           <button className="btn primary" onClick={newGame}>Neues Spiel</button>
           <button className="btn ghost" onClick={quit}>Zum Startbildschirm</button>

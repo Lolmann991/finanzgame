@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { analyse, analysisCost } from '../../sim/contacts';
-import { bigMoney, money, num, pct, price } from '../../sim/format';
-import { company, dayChange, marketCap } from '../../sim/market';
+import { bigMoney, money, num, pct, price, quote } from '../../sim/format';
+import { assetOf, company, dayChange, isStock, marketCap } from '../../sim/market';
 import { buyingPower, execute, fee, placeOrder } from '../../sim/trading';
-import type { OrderLabel, Sector } from '../../sim/types';
+import type { AssetClass, Company, OrderLabel, Sector } from '../../sim/types';
 import { useGame, useStore } from '../../store';
 import { Chart } from '../Chart';
 
@@ -14,7 +14,21 @@ export const SECTOR_LABEL: Record<Sector, string> = {
   bau: 'Bau',
   logistik: 'Logistik',
   handel: 'Handel',
+  anleihen: 'Anleihen',
+  rohstoffe: 'Rohstoffe',
+  devisen: 'Devisen',
 };
+
+const GROUPS: { id: AssetClass; label: string }[] = [
+  { id: 'aktie', label: 'Aktien' },
+  { id: 'anleihe', label: 'Anleihen' },
+  { id: 'rohstoff', label: 'Rohstoffe' },
+  { id: 'waehrung', label: 'Währungen' },
+];
+
+const UNIT_LABEL: Record<AssetClass, string> = { aktie: 'Aktien', anleihe: 'Stück', rohstoff: 'Einheiten', waehrung: 'Einheiten' };
+
+const px = (c: Company, v: number) => quote(v, c.decimals ?? 2);
 
 type Range = 'tag' | 'monat' | 'jahr';
 type Kind = 'Market' | OrderLabel;
@@ -27,21 +41,28 @@ export function Market() {
 
   return (
     <div className="market">
-      <ul className="quote-list" role="listbox" aria-label="Aktien">
-        {g.companies.map((x) => {
-          const ch = dayChange(x);
-          const pos = g.positions[x.id];
-          return (
-            <li key={x.id}>
-              <button className={`quote ${x.id === sel ? 'sel' : ''}`} onClick={() => select(x.id)} role="option" aria-selected={x.id === sel}>
-                <span className="q-tk">{x.ticker}{pos && <i className={pos.qty > 0 ? 'held' : 'short'} title={pos.qty > 0 ? 'im Depot' : 'leerverkauft'} />}</span>
-                <span className="q-name">{x.name}</span>
-                <span className="q-px">{x.price.toFixed(2)}</span>
-                <span className={`q-ch ${ch >= 0 ? 'up' : 'down'}`}>{pct(ch)}</span>
-              </button>
-            </li>
-          );
-        })}
+      <ul className="quote-list" role="listbox" aria-label="Kurse">
+        {GROUPS.map((grp) => (
+          <li key={grp.id} role="presentation">
+            <h4 className="q-group">{grp.label}</h4>
+            <ul role="presentation">
+              {g.companies.filter((x) => assetOf(x) === grp.id).map((x) => {
+                const ch = dayChange(x);
+                const pos = g.positions[x.id];
+                return (
+                  <li key={x.id} role="presentation">
+                    <button className={`quote ${x.id === sel ? 'sel' : ''}`} onClick={() => select(x.id)} role="option" aria-selected={x.id === sel}>
+                      <span className="q-tk">{x.ticker}{pos && <i className={pos.qty > 0 ? 'held' : 'short'} title={pos.qty > 0 ? 'im Depot' : 'leerverkauft'} />}</span>
+                      <span className="q-name">{x.name}</span>
+                      <span className="q-px">{px(x, x.price)}</span>
+                      <span className={`q-ch ${ch >= 0 ? 'up' : 'down'}`}>{pct(ch)}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </li>
+        ))}
       </ul>
       <CompanyDetail key={c.id} />
     </div>
@@ -67,6 +88,8 @@ function CompanyDetail() {
   const notional = n * c.price;
   const bp = buyingPower(g);
   const maxBuy = Math.floor(bp / (c.price * 1.002));
+  const stock = isStock(c);
+  const asset = assetOf(c);
 
   const marks = [
     ...orders.map((o) => ({ value: o.price, label: o.label, tone: (o.label === 'Stop-Loss' ? 'stop' : 'limit') as 'stop' | 'limit' })),
@@ -88,7 +111,7 @@ function CompanyDetail() {
     setKind(k);
     if (k === 'Market') return;
     const f = k === 'Stop-Loss' ? (pos && pos.qty < 0 ? 1.05 : 0.95) : k === 'Take-Profit' ? (pos && pos.qty < 0 ? 0.9 : 1.1) : 0.97;
-    setLimit((c.price * f).toFixed(2));
+    setLimit((c.price * f).toFixed(c.decimals ?? 2));
     if (pos && k !== 'Limit') setQty(String(Math.abs(pos.qty)));
   }
 
@@ -99,10 +122,10 @@ function CompanyDetail() {
       <header className="detail-head">
         <div>
           <h2>{c.name}</h2>
-          <p className="muted">{c.ticker} · {SECTOR_LABEL[c.sector]} · Chef: {c.ceo}</p>
+          <p className="muted">{c.ticker} · {SECTOR_LABEL[c.sector]} · {stock ? 'Chef' : 'Handelsplatz'}: {c.ceo}</p>
         </div>
         <div className="detail-px">
-          <strong>{price(c.price)}</strong>
+          <strong>{asset === 'waehrung' ? px(c, c.price) : `${px(c, c.price)} $`}</strong>
           <span className={ch >= 0 ? 'up' : 'down'}>{pct(ch)} heute</span>
         </div>
       </header>
@@ -114,11 +137,20 @@ function CompanyDetail() {
           </button>
         ))}
       </div>
-      <Chart points={points} marks={marks} height={200} />
+      <Chart points={points} marks={marks} height={200} format={(v) => px(c, v)} />
 
       <div className="detail-grid">
         <div className="facts">
           <p>{c.blurb}</p>
+          {!stock && (
+            <dl>
+              {c.coupon !== undefined && (<><dt>Kupon</dt><dd>{pct(c.coupon).replace('+', '')} im Jahr, täglich gutgeschrieben</dd></>)}
+              {c.unit && (<><dt>Kurs je</dt><dd>{c.unit}{asset === 'waehrung' ? ' in Dollar' : ''}</dd></>)}
+              <dt>Leerverkauf</dt><dd>{c.coupon !== undefined ? 'Wer leerverkauft, zahlt den Kupon.' : 'möglich, kostet eine kleine Leihgebühr'}</dd>
+              <dt>Normalwert</dt><dd>{px(c, c.eps * c.pe)} <span className="muted">Langfristig pendelt der Kurs dorthin zurück.</span></dd>
+            </dl>
+          )}
+          {stock && (<>
           <dl>
             <dt>Börsenwert</dt><dd>{bigMoney(marketCap(c))}</dd>
             <dt>Gewinn je Aktie</dt><dd>{price(c.eps)}</dd>
@@ -141,13 +173,14 @@ function CompanyDetail() {
           >
             Bilanzanalyse ({money(analysisCost(g))})
           </button>
+          </>)}
         </div>
 
         <form className="order" onSubmit={(e) => e.preventDefault()}>
           <div className="order-pos">
             {pos ? (
               <>
-                Position: <strong>{num(pos.qty)}</strong> zu {price(pos.avg)} ·{' '}
+                Position: <strong>{num(pos.qty)}</strong> zu {px(c, pos.avg)} ·{' '}
                 <span className={(c.price - pos.avg) * pos.qty >= 0 ? 'up' : 'down'}>{money((c.price - pos.avg) * pos.qty)}</span>
               </>
             ) : (
@@ -164,7 +197,7 @@ function CompanyDetail() {
             </select>
           </label>
           <label>
-            Stück
+            {UNIT_LABEL[asset]}
             <input inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ''))} />
           </label>
           {kind !== 'Market' && (
@@ -190,7 +223,7 @@ function CompanyDetail() {
             <ul className="mini-orders">
               {orders.map((o) => (
                 <li key={o.id}>
-                  {o.label}: {o.side === 'buy' ? 'Kauf' : 'Verkauf'} {num(o.qty)} bei {price(o.price)}
+                  {o.label}: {o.side === 'buy' ? 'Kauf' : 'Verkauf'} {num(o.qty)} bei {px(c, o.price)}
                   <button type="button" className="link" onClick={() => act((g) => (g.orders = g.orders.filter((x) => x.id !== o.id)))}>
                     löschen
                   </button>

@@ -1,6 +1,6 @@
 import { addRep, power } from './firm';
 import { addMail } from './log';
-import { company } from './market';
+import { company, stocks } from './market';
 import { clamp, intBetween, newId, pick, rand } from './rng';
 import { addSuspicion } from './suspicion';
 import type { Activity, Contact, GameState, MarketEvent, Tip } from './types';
@@ -95,8 +95,8 @@ function makeTip(g: GameState, c: Contact, ev: MarketEvent | null, paid: boolean
     };
   } else {
     // Ein unzuverlässiger Kontakt erfindet etwas.
-    const pool = g.companies.filter((x) => c.sectors.includes(x.sector));
-    const target = pick(g, pool.length ? pool : g.companies);
+    const pool = stocks(g).filter((x) => c.sectors.includes(x.sector));
+    const target = pick(g, pool.length ? pool : stocks(g));
     const dir: 1 | -1 = rand(g) < 0.5 ? 1 : -1;
     tip = {
       id: newId(g, 't'),

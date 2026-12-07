@@ -1,0 +1,39 @@
+{
+  "firms": [
+    { "name": "Brookline Textilwerke", "sector": "handel", "blurb": "Traditionsreiche Stoffweberei in Massachusetts. Gute Marke, veraltete Maschinen." },
+    { "name": "Harlow Druckhaus", "sector": "handel", "blurb": "Druckerei für Kataloge und Zeitschriften. Der Markt schrumpft, die Kunden sind treu." },
+    { "name": "Seaport Fischverarbeitung", "sector": "logistik", "blurb": "Kühlhäuser und Fischfabrik am Hafen von Boston. Hohe Energiekosten." },
+    { "name": "Delmar Möbelbau", "sector": "handel", "blurb": "Massivholzmöbel aus North Carolina. Zu viele Modelle, zu wenig Gewinn." },
+    { "name": "Riverside Stahlbau", "sector": "bau", "blurb": "Stahlkonstruktionen für Brücken und Hallen. Volle Auftragsbücher, chaotische Kalkulation." },
+    { "name": "Pinecrest Kliniken", "sector": "pharma", "blurb": "Drei Privatkliniken in New Jersey. Gute Ärzte, schlechte Abrechnung." },
+    { "name": "Northway Spedition", "sector": "logistik", "blurb": "Lkw-Flotte mit 300 Fahrzeugen. Alte Laster, teurer Diesel." },
+    { "name": "Calder Software", "sector": "tech", "blurb": "Buchhaltungssoftware für Handwerker. Treue Kunden, veraltete Technik." },
+    { "name": "Marlow Brauerei", "sector": "handel", "blurb": "Regionale Brauerei aus Pennsylvania. Beliebt, aber zu klein für die großen Ketten." },
+    { "name": "Ridgefield Solar", "sector": "energie", "blurb": "Installiert Solardächer. Wächst schnell, verbrennt aber Geld." },
+    { "name": "Bayview Hotels", "sector": "handel", "blurb": "Fünf Hotels an der Küste von New Jersey. Renovierungsstau." },
+    { "name": "Oakhurst Labore", "sector": "pharma", "blurb": "Auftragslabor für Bluttests. Gute Technik, zu viele Mitarbeiter." },
+    { "name": "Granger Elektro", "sector": "bau", "blurb": "Elektroinstallationen für Neubauten. Zahlungsausfälle bei Bauherren." },
+    { "name": "Kingsley Spielwaren", "sector": "handel", "blurb": "Holzspielzeug mit 80 Jahren Geschichte. Online abgehängt." },
+    { "name": "Westfield Datacenter", "sector": "tech", "blurb": "Kleines Rechenzentrum in Ohio. Stromfresser mit großen Kunden." },
+    { "name": "Coastline Fähren", "sector": "logistik", "blurb": "Fährlinien im Long Island Sound. Alte Schiffe, sichere Routen." },
+    { "name": "Ironvale Gießerei", "sector": "bau", "blurb": "Gusseisen für Kanaldeckel und Maschinen. Hohe Pensionslasten." },
+    { "name": "Silvergate Ölservice", "sector": "energie", "blurb": "Wartungsdienst für Bohrinseln. Hängt am Ölpreis." }
+  ],
+  "problems": [
+    { "text": "Ungedeckte Pensionszusagen an 400 frühere Mitarbeiter", "margin": 0, "revenue": 0, "debt": 0.5 },
+    { "text": "Ein laufender Rechtsstreit mit einem Großkunden", "margin": -0.01, "revenue": -0.06, "debt": 0.2 },
+    { "text": "Die Maschinen sind am Ende ihrer Lebensdauer", "margin": -0.025, "revenue": 0, "debt": 0 },
+    { "text": "Der wichtigste Kunde hat intern schon gekündigt", "margin": -0.01, "revenue": -0.15, "debt": 0 },
+    { "text": "Umweltaltlasten auf dem Firmengelände", "margin": 0, "revenue": 0, "debt": 0.4 },
+    { "text": "Versteckte Kredite bei einer Schwestergesellschaft", "margin": 0, "revenue": 0, "debt": 0.6 },
+    { "text": "Die Umsätze des letzten Quartals wurden vorgezogen", "margin": -0.005, "revenue": -0.1, "debt": 0 },
+    { "text": "Der Betriebsrat blockiert jede Veränderung", "margin": -0.015, "revenue": 0, "debt": 0 },
+    { "text": "Lieferverträge mit Preisen weit unter den Kosten", "margin": -0.03, "revenue": 0, "debt": 0 },
+    { "text": "Eine Steuernachzahlung ist bereits angekündigt", "margin": 0, "revenue": 0, "debt": 0.3 },
+    { "text": "Die Software ist voller Sicherheitslücken", "margin": -0.01, "revenue": -0.04, "debt": 0.1 },
+    { "text": "Ein Großteil der Lagerbestände ist unverkäuflich", "margin": -0.01, "revenue": 0, "debt": 0.25 },
+    { "text": "Zwei Schlüsselmanager haben bereits gekündigt", "margin": -0.015, "revenue": -0.05, "debt": 0 },
+    { "text": "Behördliche Auflagen erfordern teure Umbauten", "margin": -0.02, "revenue": 0, "debt": 0.15 }
+  ],
+  "buyers": ["Ein Konkurrent aus Chicago", "Ein Private-Equity-Fonds aus Boston", "Ein Familienkonzern aus Texas", "Ein Investor aus Toronto", "Ein Industriekonzern aus Ohio", "Ein Staatsfonds aus Singapur"]
+}

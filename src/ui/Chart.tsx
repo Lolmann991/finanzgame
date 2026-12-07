@@ -5,10 +5,12 @@ interface Props {
   /** gestrichelte Linien, z. B. Stop-Loss oder fairer Wert */
   marks?: { value: number; label: string; tone: 'stop' | 'limit' | 'fair' }[];
   height?: number;
+  /** Beschriftung der Achse; Standard: Kurs mit zwei Nachkommastellen */
+  format?: (v: number) => string;
 }
 
 /** Kurschart als SVG in echter Pixelgröße, damit Beschriftungen scharf bleiben. */
-export function Chart({ points, marks = [], height = 220 }: Props) {
+export function Chart({ points, marks = [], height = 220, format = (v) => v.toFixed(v < 10 ? 2 : 1) }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(600);
 
@@ -40,12 +42,12 @@ export function Chart({ points, marks = [], height = 220 }: Props) {
 
   return (
     <div ref={ref} className="chart" style={{ height }}>
-      <svg width={w} height={height} role="img" aria-label={`Kursverlauf, zuletzt ${last.toFixed(2)} Dollar`}>
+      <svg width={w} height={height} role="img" aria-label={`Verlauf, zuletzt ${format(last)}`}>
         {ticks.map((t, i) => (
           <g key={i}>
             <line x1="0" x2={w - padR} y1={Y(t)} y2={Y(t)} className="grid" />
             <text x={w - padR + 6} y={Y(t) + 4} className="axis">
-              {t.toFixed(t < 10 ? 2 : 1)}
+              {format(t)}
             </text>
           </g>
         ))}
@@ -55,7 +57,7 @@ export function Chart({ points, marks = [], height = 220 }: Props) {
           <g key={i}>
             <line x1="0" x2={w - padR} y1={Y(m.value)} y2={Y(m.value)} className={`mark ${m.tone}`} />
             <text x="6" y={Y(m.value) - 4} className={`mark-label ${m.tone}`}>
-              {m.label} {m.value.toFixed(2)}
+              {m.label} {format(m.value)}
             </text>
           </g>
         ))}

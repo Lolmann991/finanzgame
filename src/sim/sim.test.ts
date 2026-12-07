@@ -18,7 +18,8 @@ describe('Spielstart', () => {
 
   it('hat 12 Firmen mit Kursgeschichte und 20 Kontakte', () => {
     const g = fresh();
-    expect(g.companies).toHaveLength(12);
+    expect(g.companies.filter((c) => !c.asset)).toHaveLength(12);
+    expect(g.companies.filter((c) => c.asset)).toHaveLength(10);
     expect(g.contacts).toHaveLength(20);
     for (const c of g.companies) {
       expect(c.closes.length).toBeGreaterThan(100);
@@ -183,11 +184,12 @@ describe('Langzeitlauf', () => {
     expect(g.day).toBe(250);
     for (const c of g.companies) {
       expect(Number.isFinite(c.price)).toBe(true);
-      expect(c.price).toBeGreaterThan(0.5);
+      expect(c.price).toBeGreaterThan(c.asset ? 0.01 : 0.5);
       expect(c.price).toBeLessThan(c.eps * c.pe * 20);
     }
-    // Ohne Handel kostet nur die Miete
-    expect(equity(g)).toBeCloseTo(500_000 - 250 * 1500, -2);
+    // Ohne Handel kosten vor allem Miete und kleine Zwischenfälle
+    expect(equity(g)).toBeLessThan(500_000 - 250 * 900 + 30_000);
+    expect(equity(g)).toBeGreaterThan(0);
     expect(g.news.length).toBeGreaterThan(50);
   });
 

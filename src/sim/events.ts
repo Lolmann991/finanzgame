@@ -1,7 +1,7 @@
 import { TICKS_PER_DAY } from './calendar';
 import data from '../data/events.json';
 import { addMail, addNews, fill } from './log';
-import { RATE_SENSITIVITY, applyImpact, company } from './market';
+import { applyImpact, company, rateBeta, stocks } from './market';
 import { between, intBetween, newId, pick, rand, weighted } from './rng';
 import { checkInsiderTrading } from './suspicion';
 import type { Company, EventKind, GameState, MarketEvent, Sector, Tip } from './types';
@@ -37,7 +37,7 @@ export function scheduleEvent(
   g: GameState,
   opts: { companyId?: string; kind?: EventKind; minDays?: number; days?: number; sign?: 1 | -1; scale?: number } = {},
 ): MarketEvent | null {
-  let target: Company | null = opts.companyId ? company(g, opts.companyId) : pick(g, g.companies);
+  let target: Company | null = opts.companyId ? company(g, opts.companyId) : pick(g, stocks(g));
   const fits = TEMPLATES.filter(
     (t) =>
       (!opts.kind || t.kind === opts.kind) &&
@@ -89,7 +89,7 @@ export function publishDue(g: GameState): MarketEvent[] {
       addNews(g, ev.headline, ev.companyId, tone);
       checkInsiderTrading(g, ev);
     } else {
-      for (const c of g.companies) applyImpact(c, ev.impact * RATE_SENSITIVITY[c.sector]);
+      for (const c of g.companies) applyImpact(c, ev.impact * rateBeta(c));
       g.sentiment = Math.max(-1, Math.min(1, g.sentiment + tone * 0.4));
       addNews(g, ev.headline, null, tone);
     }
@@ -105,14 +105,14 @@ export function dailyEvents(g: GameState): void {
   if (rand(g) < 0.25) scheduleEvent(g);
 
   if (rand(g) < 0.5) {
-    const c = pick(g, g.companies);
+    const c = pick(g, stocks(g));
     addNews(g, fill(pick(g, data.rumors), c.name), c.id, 0);
   }
   if (rand(g) < 0.35) addNews(g, pick(g, data.flavor), null, 0);
 
   // Rivalen streuen gelegentlich falsche Tipps, um die Kanzlei in eine Falle zu locken.
   if (g.day > 3 && rand(g) < 0.07) {
-    const c = pick(g, g.companies);
+    const c = pick(g, stocks(g));
     const f = pick(g, data.falseTips);
     const tip: Tip = {
       id: newId(g, 't'),
