@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { loadGame, parseSave } from './save';
+import { exportGame, loadGame, parseSave } from './save';
 import { formatDate } from './sim/calendar';
 import type { GameState } from './sim/types';
 import { useStore } from './store';
@@ -51,9 +51,14 @@ function StartScreen() {
           <button className="btn big ghost" onClick={() => fileRef.current?.click()}>
             Spielstand importieren
           </button>
+          {saved && (
+            <button className="btn big ghost" onClick={() => exportGame(saved)}>
+              Gespeicherten Spielstand exportieren
+            </button>
+          )}
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={onImport} />
         </div>
-        {saved && <p className="hint">Ein neues Spiel überschreibt den automatischen Spielstand. Exportiere ihn vorher, wenn du ihn behalten willst.</p>}
+        {saved && <p className="hint">Das Spiel speichert automatisch in diesem Browser. Ein neues Spiel überschreibt diesen Stand; exportiere ihn vorher als Datei, wenn du ihn behalten willst.</p>}
         {error && <p className="error">{error}</p>}
         <p className="notice">
           Alle Firmen, Personen und Behörden in diesem Spiel sind erfunden. Das Spiel handelt von Insiderhandel, Bestechung und
