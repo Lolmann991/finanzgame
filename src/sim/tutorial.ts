@@ -27,6 +27,24 @@ export function markTutorial(g: GameState, flag: TutorialFlag): void {
   }
 }
 
+/** Erklärt Personal, Mandate und Investoren, sobald die ersten Tage geschafft sind. */
+export function growthMail(g: GameState): void {
+  addMail(
+    g,
+    'Harold Wexler',
+    'Zeit zu wachsen',
+    [
+      'Allein kommst du nicht weit. Vier Dinge machen aus einer Boutique ein Imperium:',
+      'Personal: Analysten, Trader, Netzwerker, Sanierer, Anwälte und Compliance. Jeder hat Stärken, Macken und will bei Laune gehalten werden. Unzufriedene kündigen, und wer zu viel weiß, redet vielleicht.',
+      'Mandate: Firmen bezahlen dich für Gutachten, Sanierungen und Übernahmen. Dabei erfährst du Dinge, mit denen du nicht handeln darfst.',
+      'Investoren: Fremdes Geld macht den Fonds größer, und du bekommst 20 % vom Gewinn. Aber halte, was du versprichst. Und lüg nicht. Die Leute merken sich das.',
+      'Ruf: Der öffentliche Ruf bringt Mandanten und Investoren. Der Ruf im Hinterzimmer öffnet andere Türen.',
+      'Gespräche kosten einen Termin. Während ihr redet, steht die Uhr.',
+      'Harold',
+    ].join('\n\n'),
+  );
+}
+
 export function welcomeMail(g: GameState): void {
   addMail(
     g,

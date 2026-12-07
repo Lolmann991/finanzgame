@@ -1,7 +1,8 @@
 import { formatClock, formatShortDate } from '../../sim/calendar';
 import { money, num, pct, price } from '../../sim/format';
 import { company } from '../../sim/market';
-import { MAX_LEVERAGE, OFFICE_RENT, buyingPower, cancelOrder, equity, grossExposure } from '../../sim/trading';
+import { stage } from '../../sim/firm';
+import { MAX_LEVERAGE, buyingPower, cancelOrder, equity, grossExposure } from '../../sim/trading';
 import { useGame, useStore } from '../../store';
 
 export function Portfolio() {
@@ -23,7 +24,7 @@ export function Portfolio() {
     <div className="pad portfolio">
       <div className="kpis">
         <div><span>Eigenkapital</span><strong>{money(eq)}</strong><em className={eq >= g.startCash ? 'up' : 'down'}>{pct(eq / g.startCash - 1)} seit Start</em></div>
-        <div><span>Bargeld</span><strong className={g.cash < 0 ? 'down' : ''}>{money(g.cash)}</strong><em>{g.cash < 0 ? 'geliehen, 0,03 % Zins am Tag' : 'Miete ' + money(OFFICE_RENT) + ' am Tag'}</em></div>
+        <div><span>Bargeld</span><strong className={g.cash < 0 ? 'down' : ''}>{money(g.cash)}</strong><em>{g.cash < 0 ? 'geliehen, 0,03 % Zins am Tag' : 'Miete ' + money(stage(g).rent) + ' am Tag'}</em></div>
         <div><span>Kaufkraft</span><strong>{money(buyingPower(g))}</strong><em>Hebel bis {MAX_LEVERAGE}x</em></div>
         <div>
           <span>Hebel genutzt</span>

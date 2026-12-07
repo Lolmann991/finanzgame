@@ -2,10 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { exportGame } from '../save';
 import { formatClock, formatDate } from '../sim/calendar';
 import { bigMoney, money, pct } from '../sim/format';
+import { fundReturn, stage } from '../sim/firm';
 import { LEVELS } from '../sim/suspicion';
 import { equity } from '../sim/trading';
 import { useGame, useStore, type AppId } from '../store';
 import { Contacts } from './apps/Contacts';
+import { Firm } from './apps/Firm';
+import { Investors } from './apps/Investors';
+import { Mandates } from './apps/Mandates';
+import { Staff } from './apps/Staff';
+import { DialogueView } from './Dialogue';
 import { Mail } from './apps/Mail';
 import { Market } from './apps/Market';
 import { News } from './apps/News';
@@ -23,6 +29,10 @@ export const APPS: { id: AppId; title: string; key: string; w: number; h: number
   { id: 'mail', title: 'Mail', key: 'm', w: 760, h: 520 },
   { id: 'news', title: 'Nachrichten', key: 'n', w: 520, h: 540 },
   { id: 'risk', title: 'Risiko', key: 'r', w: 520, h: 540 },
+  { id: 'firm', title: 'Kanzlei', key: 'f', w: 640, h: 600 },
+  { id: 'staff', title: 'Personal', key: 'p', w: 760, h: 600 },
+  { id: 'mandates', title: 'Mandate', key: 'a', w: 640, h: 600 },
+  { id: 'investors', title: 'Investoren', key: 'i', w: 820, h: 600 },
   { id: 'tutorial', title: 'Erste Woche', key: 'e', w: 340, h: 470 },
 ];
 
@@ -33,6 +43,10 @@ const CONTENT: Record<AppId, () => React.JSX.Element> = {
   mail: Mail,
   news: News,
   risk: Risk,
+  firm: Firm,
+  staff: Staff,
+  mandates: Mandates,
+  investors: Investors,
   tutorial: Tutorial,
 };
 
@@ -85,6 +99,8 @@ export function Desktop() {
       const t = e.target as HTMLElement;
       if (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      // Im Gespräch gelten keine Kürzel.
+      if (useStore.getState().game?.dialogue) return;
       if (e.key === ' ') {
         e.preventDefault();
         act((g) => (g.paused = !g.paused));
@@ -106,6 +122,9 @@ export function Desktop() {
   }, [act, toggle, close]);
 
   const unread = g.mails.filter((m) => !m.read).length;
+  const offers = g.mandates.filter((m) => m.status === 'angebot').length;
+  const prospects = g.investors.filter((i) => i.status === 'interessent' && i.retryDay <= g.day).length;
+  const unhappy = g.staff.filter((e) => e.loyalty < 30).length;
   const eq = equity(g);
 
   return (
@@ -130,6 +149,7 @@ export function Desktop() {
             </div>
           ))}
         </div>
+        {g.dialogue && !g.gameOver && <DialogueView />}
         {g.gameOver && <GameOver />}
       </div>
       <nav className="dock" aria-label="Programme">
@@ -144,6 +164,9 @@ export function Desktop() {
             <span>{a.title}</span>
             {a.id === 'mail' && unread > 0 && <b className="badge">{unread}</b>}
             {a.id === 'risk' && g.suspicionLevel > 0 && <b className="badge warn">{Math.round(g.suspicion)}</b>}
+            {a.id === 'mandates' && offers > 0 && <b className="badge">{offers}</b>}
+            {a.id === 'investors' && prospects > 0 && <b className="badge">{prospects}</b>}
+            {a.id === 'staff' && unhappy > 0 && <b className="badge warn" title="Unzufriedene Mitarbeiter">{unhappy}</b>}
           </button>
         ))}
       </nav>
@@ -161,7 +184,7 @@ function MenuBar() {
   const lastSaved = useStore((s) => s.lastSaved);
   const [menu, setMenu] = useState(false);
   const eq = equity(g);
-  const change = eq / g.startCash - 1;
+  const change = fundReturn(g);
   const level = LEVELS[g.suspicionLevel];
 
   return (
@@ -181,7 +204,7 @@ function MenuBar() {
         <span className="mb-clock">{formatClock(g.tick)}</span>
       </div>
       <div className="mb-mid">
-        <span className="mb-label">Eigenkapital</span>
+        <span className="mb-label">{stage(g).name} · Kapital</span>
         <strong>{bigMoney(eq)}</strong>
         <span className={change >= 0 ? 'up' : 'down'}>{pct(change)}</span>
       </div>

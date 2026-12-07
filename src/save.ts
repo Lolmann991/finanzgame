@@ -1,3 +1,4 @@
+import { migrate } from './sim/setup';
 import type { GameState } from './sim/types';
 
 // Der Spielstand wird doppelt im Browser gesichert:
@@ -93,9 +94,11 @@ export async function loadGame(): Promise<GameState | null> {
 }
 
 function validate(g: GameState): GameState {
-  if (!g || g.version !== 1 || !Array.isArray(g.companies) || typeof g.cash !== 'number') {
+  const version = (g as unknown as { version?: number })?.version;
+  if (!g || (version !== 1 && version !== 2) || !Array.isArray(g.companies) || typeof g.cash !== 'number') {
     throw new Error('Das ist kein gültiger Spielstand.');
   }
+  migrate(g);
   g.paused = true;
   return g;
 }
