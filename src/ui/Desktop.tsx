@@ -44,6 +44,7 @@ export function Desktop() {
   const act = useStore((s) => s.act);
   const toggle = useStore((s) => s.toggle);
   const close = useStore((s) => s.close);
+  const saveNow = useStore((s) => s.saveNow);
   const deskRef = useRef<HTMLDivElement>(null);
   const [deskW, setDeskW] = useState(1200);
 
@@ -61,6 +62,22 @@ export function Desktop() {
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+
+  // Beim Schließen oder Verlassen des Tabs sofort speichern.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') saveNow();
+    };
+    const onUnload = () => saveNow();
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onUnload);
+    window.addEventListener('beforeunload', onUnload);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onUnload);
+      window.removeEventListener('beforeunload', onUnload);
+    };
+  }, [saveNow]);
 
   // Tastatursteuerung: Leertaste pausiert, 1–3 Tempo, Buchstaben öffnen Apps, Esc schließt.
   useEffect(() => {
@@ -140,6 +157,8 @@ function MenuBar() {
   const act = useStore((s) => s.act);
   const quit = useStore((s) => s.quit);
   const open = useStore((s) => s.open);
+  const saveNow = useStore((s) => s.saveNow);
+  const lastSaved = useStore((s) => s.lastSaved);
   const [menu, setMenu] = useState(false);
   const eq = equity(g);
   const change = eq / g.startCash - 1;
@@ -153,7 +172,7 @@ function MenuBar() {
         </button>
         {menu && (
           <div className="mb-menu" onMouseLeave={() => setMenu(false)}>
-            <button onClick={() => { exportGame(g); setMenu(false); }}>Spielstand exportieren</button>
+            <button onClick={() => { saveNow(); exportGame(g); setMenu(false); }}>Spielstand als Datei exportieren</button>
             <button onClick={() => { open('tutorial'); setMenu(false); }}>Aufgaben der ersten Woche</button>
             <button onClick={() => { setMenu(false); quit(); }}>Speichern und zum Startbildschirm</button>
           </div>
@@ -167,6 +186,12 @@ function MenuBar() {
         <span className={change >= 0 ? 'up' : 'down'}>{pct(change)}</span>
       </div>
       <div className="mb-right">
+        <button className="mb-btn" onClick={() => saveNow(false)} title={lastSaved ? `Automatisch gespeichert um ${new Date(lastSaved).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : 'Im Browser speichern'}>
+          Speichern
+        </button>
+        <button className="mb-btn" onClick={() => { saveNow(); exportGame(g); }} title="Spielstand als Datei herunterladen">
+          Exportieren
+        </button>
         <button className={`mb-risk lvl${g.suspicionLevel}`} onClick={() => open('risk')} title="Verdachtswert der Finanzaufsicht">
           {level.name} · {Math.round(g.suspicion)}
         </button>

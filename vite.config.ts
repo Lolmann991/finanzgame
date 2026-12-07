@@ -2,11 +2,19 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// base: das Spiel liegt auf GitHub Pages unter /finanzgame/
+// Das Spiel wird nach docs/ gebaut und dort mit ins Repo eingecheckt.
+// GitHub Pages liefert es dann ohne GitHub Actions aus ("Deploy from a branch").
+// base './' macht alle Pfade relativ, damit es unter /finanzgame/ und /finanzgame/docs/ läuft.
 export default defineConfig({
-  base: '/finanzgame/',
+  root: 'app',
+  base: './',
   plugins: [react()],
+  build: {
+    outDir: '../docs',
+    emptyOutDir: true,
+  },
   test: {
+    root: '.',
     include: ['src/**/*.test.ts'],
   },
 });

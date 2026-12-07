@@ -30,6 +30,8 @@ interface Store {
   selectedContact: string;
   selectedMail: string | null;
   toasts: Toast[];
+  lastSaved: number | null;
+  saveNow: (silent?: boolean) => boolean;
   start: (g: GameState) => void;
   newGame: () => void;
   quit: () => void;
@@ -68,6 +70,16 @@ export const useStore = create<Store>((set, get) => ({
   selectedContact: 'brennan',
   selectedMail: null,
   toasts: [],
+  lastSaved: null,
+
+  saveNow: (silent = true) => {
+    const g = get().game;
+    if (!g) return false;
+    const ok = saveGame(g);
+    set({ lastSaved: Date.now() });
+    if (!silent) get().toast(ok ? 'Spielstand im Browser gespeichert.' : 'Speichern im Browser nicht möglich. Bitte exportieren.', ok);
+    return ok;
+  },
 
   start: (g) => {
     const windows: Win[] = g.tutorial.active && !g.tutorial.finished
@@ -77,17 +89,16 @@ export const useStore = create<Store>((set, get) => ({
         ]
       : [{ id: 'market', ...DEFAULT_POS.market, z: 1 }];
     set({ game: g, rev: get().rev + 1, windows, topZ: 3, selectedMail: g.mails[0]?.id ?? null });
+    get().saveNow();
   },
 
   newGame: () => {
-    const g = newGame();
-    get().start(g);
-    void saveGame(g);
+    get().start(newGame());
   },
 
   quit: () => {
     const g = get().game;
-    if (g) void saveGame(g);
+    if (g) get().saveNow();
     set({ game: null, windows: [] });
   },
 
@@ -96,7 +107,8 @@ export const useStore = create<Store>((set, get) => ({
     if (!g || g.paused || g.gameOver) return;
     const r = advance(g);
     for (const m of r.messages) get().toast(m, !m.includes('nicht'));
-    if (r.dayEnded || g.gameOver) void saveGame(g);
+    // Autosave: bei Tagesende, bei Spielende und viermal pro Spieltag
+    if (r.dayEnded || g.gameOver || g.tick % 15 === 0) get().saveNow();
     set({ rev: get().rev + 1 });
   },
 
@@ -105,6 +117,7 @@ export const useStore = create<Store>((set, get) => ({
     if (!g) return undefined;
     const out = fn(g);
     set({ rev: get().rev + 1 });
+    get().saveNow();
     return out;
   },
 

@@ -30,8 +30,18 @@ Aufbau:
 - `src/sim/` Simulationskern in reinem TypeScript, ohne Oberfläche und mit festem Zufallsstartwert testbar
 - `src/data/` Firmen, Kontakte und Ereignisse als JSON
 - `src/ui/` Oberfläche in React: Desktop, Fenster und Programme im Monitor
+- `app/index.html` Einstiegsdatei für die Entwicklung
+- `docs/` das fertig gebaute Spiel, wird mit eingecheckt
 - `umfrage/` die Umfrage zu Konzept und Technik
 
-Jeder Push nach `main` testet, baut und veröffentlicht das Spiel über GitHub Actions auf GitHub Pages. Dafür muss im Repo unter Settings → Pages die Source „GitHub Actions“ gewählt sein.
+## Veröffentlichen auf GitHub Pages (ohne GitHub Actions)
+
+1. `npm run build` baut das Spiel nach `docs/`.
+2. `docs/` mit committen und nach `main` pushen.
+3. Einmalig im Repo unter Settings → Pages: Source „Deploy from a branch“, Branch `main`, Ordner `/docs` oder `/ (root)`. Beides funktioniert; bei `/ (root)` leitet die `index.html` automatisch nach `docs/` weiter.
+
+## Spielstand
+
+Das Spiel speichert automatisch im Browser (localStorage, dazu IndexedDB als Reserve): viermal pro Spieltag, nach jeder Aktion und beim Schließen des Tabs. Der Stand gilt nur für diesen Browser auf diesem Gerät. Über „Exportieren“ in der Menüleiste oder auf dem Startbildschirm lädt man ihn als JSON-Datei herunter, über „Spielstand importieren“ wieder hoch.
 
 Alle Firmen, Personen und Behörden im Spiel sind erfunden.
