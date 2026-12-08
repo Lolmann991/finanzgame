@@ -44,7 +44,22 @@ export function Market() {
 
   return (
     <div className="market">
-      <ul className="quote-list" role="listbox" aria-label="Kurse">
+      <ul
+        className="quote-list"
+        role="listbox"
+        aria-label="Kurse (Pfeiltasten wechseln den Wert)"
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+          e.preventDefault();
+          const order = GROUPS.flatMap((grp) => g.companies.filter((x) => assetOf(x) === grp.id).map((x) => x.id));
+          const i = order.indexOf(sel);
+          const j = e.key === 'Home' ? 0 : e.key === 'End' ? order.length - 1 : Math.min(order.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)));
+          select(order[j]);
+          const el = e.currentTarget.querySelector<HTMLElement>(`[data-id="${order[j]}"]`);
+          el?.focus();
+          el?.scrollIntoView({ block: 'nearest' });
+        }}
+      >
         {GROUPS.map((grp) => (
           <li key={grp.id} role="presentation">
             <h4 className="q-group">{grp.label}</h4>
@@ -54,7 +69,7 @@ export function Market() {
                 const pos = g.positions[x.id];
                 return (
                   <li key={x.id} role="presentation">
-                    <button className={`quote ${x.id === sel ? 'sel' : ''}`} onClick={() => select(x.id)} role="option" aria-selected={x.id === sel}>
+                    <button className={`quote ${x.id === sel ? 'sel' : ''}`} onClick={() => select(x.id)} role="option" aria-selected={x.id === sel} data-id={x.id} tabIndex={x.id === sel ? 0 : -1}>
                       <span className="q-tk">{x.ticker}{pos && <i className={pos.qty > 0 ? 'held' : 'short'} title={pos.qty > 0 ? 'im Depot' : 'leerverkauft'} />}</span>
                       <span className="q-name">{x.name}</span>
                       <span className="q-px">{px(x, x.price)}</span>

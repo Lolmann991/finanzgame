@@ -3,6 +3,18 @@ import type { AppId } from '../store';
 // Einfache Strichsymbole für das Dock.
 const PATHS: Record<AppId, React.JSX.Element> = {
   market: <path d="M4 18l5-6 4 3 7-9M15 6h5v5" />,
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" />
+    </>
+  ),
+  help: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .7-1.5 1.2-1.5 2.5M12 17v.5" />
+    </>
+  ),
   portfolio: (
     <>
       <rect x="3" y="7" width="18" height="13" rx="2" />

@@ -3,6 +3,7 @@ import { ANSWER_HINT, ANSWER_LABEL, answer, concludeDialogue, leaveDialogue, per
 import type { DialogueKind } from '../sim/types';
 import { useGame, useStore } from '../store';
 import { Portrait } from './art/Portrait';
+import { useModal } from './useModal';
 
 /** Startet ein Gespräch und meldet, wenn es nicht geht. */
 export function useTalk() {
@@ -26,6 +27,8 @@ export function DialogueView() {
   const toast = useStore((s) => s.toast);
   const d = g.dialogue!;
   const logRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, [d.round, d.result]);
   const p = persona(g, d);
   const done = d.result !== 'offen';
 
@@ -41,7 +44,7 @@ export function DialogueView() {
   }
 
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="dlg-name">
+    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="dlg-name" ref={ref}>
       <div className="dialogue">
         <header className="dlg-head">
           <Portrait name={d.name} size={64} mood={d.result === 'zusage' ? 'smile' : d.result === 'absage' ? 'serious' : 'neutral'} />
@@ -79,9 +82,9 @@ export function DialogueView() {
           <>
             <p className="muted small dlg-hint">Was du weißt: {p.hint}</p>
             <div className="answers">
-              {d.options.map((o) => (
-                <button key={o.answer} className={`answer ${o.answer}`} onClick={() => act((g) => answer(g, o.answer))} title={ANSWER_HINT[o.answer]}>
-                  <span className="a-type">{ANSWER_LABEL[o.answer]}</span>
+              {d.options.map((o, i) => (
+                <button key={o.answer} className={`answer ${o.answer}`} onClick={() => act((g) => answer(g, o.answer))} title={ANSWER_HINT[o.answer]} data-choice={i + 1}>
+                  <span className="a-type"><kbd>{i + 1}</kbd> {ANSWER_LABEL[o.answer]}</span>
                   <span className="a-text">{o.text}</span>
                 </button>
               ))}
@@ -95,7 +98,7 @@ export function DialogueView() {
         ) : (
           <div className="row dlg-actions">
             <span className={`dlg-result ${d.result}`}>{d.result === 'zusage' ? 'Zusage' : 'Absage'}</span>
-            <button className="btn primary" onClick={close} autoFocus>Schließen</button>
+            <button className="btn primary" onClick={close} data-autofocus>Schließen</button>
           </div>
         )}
       </div>

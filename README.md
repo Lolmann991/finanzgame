@@ -4,7 +4,7 @@ Eine Wirtschaftssimulation im Browser: Du übernimmst eine kleine Finanzkanzlei 
 
 Spielen: https://lolmann991.github.io/finanzgame/
 
-## Stand: Phase 5, 3D-Büro und neue Märkte
+## Stand: Version 1.0, alle sechs Phasen fertig
 
 Phase 1, Kern-Schleife:
 
@@ -58,7 +58,17 @@ Phase 5, 3D-Büro und neue Märkte:
 - Optionen ab der Kanzlei: Calls und Puts auf Aktien mit 10, 30 oder 60 Tagen Laufzeit, bewertet nach Black-Scholes, Abrechnung in bar. Die Aufsicht wertet Optionen vor Meldungen als besonders verdächtig
 - Leistung: Three.js wird erst im Büro nachgeladen, gerendert wird nur bei Bewegung oder Änderung (etwa 50 Draw-Calls, 30.000 Dreiecke)
 
-Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I/T/G/O/L/C öffnen die Programme, Esc schließt das oberste Fenster, Z wechselt zwischen Büro und Bildschirm.
+Phase 6, Musik, Tastatur und Feinschliff:
+
+- Musik, die live im Browser entsteht (WebAudio, keine Audiodateien): ruhiger Groove am Handelstag, gedämpft in der Pause, düster bei Ermittlungen, Prozess oder Krise, eigene Stimmung im Startbildschirm
+- Klänge für Fenster, Meldungen, neue Mails, steigenden Verdacht, Aufstieg und Absturz
+- Einstellungen (Taste S): Lautstärke für Musik und Klänge, Ton an oder aus (Taste U), Ansicht beim Laden. Sie gelten für den Browser und stecken nicht im Spielstand
+- Hilfe (Taste H) mit allen Tastenkürzeln und den Grundregeln
+- Volle Tastatursteuerung: W wechselt zwischen offenen Fenstern, Tab bleibt in Gesprächen und im Gericht, Ziffern 1–9 wählen Antworten, Pfeiltasten blättern durch die Kursliste
+- Balancing: Miete, Gehälter, Medien und Honorare laufen über den eigenen Anteil am Fonds, Investoren tragen nur die Anlageergebnisse und zahlen 2 % Verwaltungsgebühr. Ist das eigene Kapital aufgebraucht, bleiben zehn Handelstage bis zum Bankrott. Ruf wächst langsamer, Investoren sind geduldiger, Mandate zahlen am Anfang mehr. Breit gestreute Käufe ohne Wissen gelten nicht mehr als Insiderhandel
+- Fehlerbehebung: Wer am Tag der Mandatsannahme eine Position auflöst, gilt nicht mehr als Insider; Medienberichte über nicht vorhandene Rivalen stürzen nicht mehr ab. Ein Zufallstest spielt sechs Partien mit wilden Aktionen und prüft auf ungültige Zahlen
+
+Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I/T/G/O/L/C/E öffnen die Programme, S die Einstellungen, H die Hilfe, U schaltet den Ton, W wechselt das Fenster, Esc schließt das oberste Fenster, Z wechselt zwischen Büro und Bildschirm.
 
 ## Entwickeln
 

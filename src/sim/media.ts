@@ -161,7 +161,7 @@ export function publish(g: GameState, id: string, a: MediaAction, target?: strin
       break;
     }
     case 'rival': {
-      if (!target) return { ok: false, msg: 'Über wen?' };
+      if (!target || !g.rivals.some((x) => x.id === target && x.alive)) return { ok: false, msg: 'Über wen?' };
       const r = rival(g, target);
       r.rep = clamp(r.rep - (3 + m.reach / 10) * (m.cred / 70), 0, 100);
       r.capital *= 1 - p * 0.3;

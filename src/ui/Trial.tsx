@@ -1,7 +1,9 @@
 import { money } from '../sim/format';
 import { HEARINGS, TRIAL_OPTIONS, acquittalChance, canChoose, chooseDefense, closeTrial, defenseCost, settlementChance, type TrialOption } from '../sim/justice';
 import { useGame, useStore } from '../store';
+import { useRef } from 'react';
 import { Scene } from './art/Scene';
+import { useModal } from './useModal';
 
 const VERDICT: Record<string, string> = {
   freispruch: 'Freispruch',
@@ -16,6 +18,8 @@ export function Trial() {
   const t = g.trial!;
   const done = t.verdict !== 'offen';
   const chance = acquittalChance(g);
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, [t.hearing, t.verdict]);
 
   function why(o: TrialOption): string {
     if (o === 'verteidigung') return `${money(defenseCost(g))}. ${TRIAL_OPTIONS[o].text}`;
@@ -25,7 +29,7 @@ export function Trial() {
   }
 
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="trial-title">
+    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="trial-title" ref={ref}>
       <div className="overlay-card trial">
         <Scene kind="gericht" label="Gerichtssaal" />
         <p className="muted small">Southern District of New York · Die Vereinigten Staaten gegen {t.accused ?? g.boss.name}</p>
@@ -58,13 +62,13 @@ export function Trial() {
                   ? 'Die Aufsicht hat die Akte nicht geschlossen, nur beiseitegelegt.'
                   : 'Die Sache ist erledigt. Teuer, aber erledigt.'}
             </p>
-            <button className="btn primary" onClick={() => act(closeTrial)}>Weiter</button>
+            <button className="btn primary" onClick={() => act(closeTrial)} data-autofocus>Weiter</button>
           </>
         ) : (
           <div className="trial-opts">
-            {(Object.keys(TRIAL_OPTIONS) as TrialOption[]).map((o) => (
-              <button key={o} className={`btn trial-opt ${o === 'zeugen' ? 'warn' : ''}`} disabled={!canChoose(g, o)} onClick={() => act((g) => chooseDefense(g, o))}>
-                <strong>{TRIAL_OPTIONS[o].label}</strong>
+            {(Object.keys(TRIAL_OPTIONS) as TrialOption[]).map((o, i) => (
+              <button key={o} className={`btn trial-opt ${o === 'zeugen' ? 'warn' : ''}`} disabled={!canChoose(g, o)} onClick={() => act((g) => chooseDefense(g, o))} data-choice={i + 1}>
+                <strong><kbd>{i + 1}</kbd> {TRIAL_OPTIONS[o].label}</strong>
                 <span className="small">{why(o)}</span>
               </button>
             ))}
