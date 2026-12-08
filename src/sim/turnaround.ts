@@ -12,7 +12,7 @@ import type { GameState, MeasureKind, Problem, Sector, Venture } from './types';
 // und auch die nicht immer. Nach dem Kauf kommt alles ans Licht.
 
 /** Bewertungsmultiplikator auf den operativen Gewinn (EBITDA) je Branche */
-const MULT: Record<Sector, number> = { tech: 7, pharma: 6.5, energie: 5, bau: 4.5, logistik: 5, handel: 4.5, anleihen: 5, rohstoffe: 5, devisen: 5 };
+const MULT: Record<Sector, number> = { tech: 7, pharma: 6.5, energie: 5, bau: 4.5, logistik: 5, handel: 4.5, anleihen: 5, rohstoffe: 5, devisen: 5, krypto: 5 };
 /** Typische Firmengröße je Kanzleistufe */
 const BASE = [350_000, 1_500_000, 6_000_000, 25_000_000, 100_000_000];
 const INTEREST = 0.08;

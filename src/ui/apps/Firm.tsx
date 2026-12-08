@@ -9,6 +9,7 @@ import { PEACE_COST, RUMOR_COST, STYLE_INFO, league, makePeace, reportRival, spr
 import { payroll } from '../../sim/staff';
 import { equity } from '../../sim/trading';
 import { useGame, useStore } from '../../store';
+import { Portrait } from '../art/Portrait';
 
 export function Firm() {
   const g = useGame();
@@ -164,9 +165,12 @@ function Rivals() {
         const wait = r.cooldown - g.day;
         return (
           <article key={r.id} className={`rival ${r.style}`}>
-            <header>
-              <strong>{r.name}</strong>
-              <span className="muted small">{r.boss} · {STYLE_INFO[r.style].label}</span>
+            <header className="person-head">
+              <Portrait name={r.boss} size={40} mood="serious" />
+              <div>
+                <strong>{r.name}</strong>
+                <span className="muted small"> · {r.boss} · {STYLE_INFO[r.style].label}</span>
+              </div>
             </header>
             <p className="muted small">{STYLE_INFO[r.style].goal}</p>
             <div className="rival-meters">

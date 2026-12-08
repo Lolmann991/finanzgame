@@ -1,6 +1,6 @@
 [
   { "id": "bankenpanik", "name": "Bankenpanik", "weight": 1, "days": [12, 22], "vol": 1.9, "sentiment": -0.25,
-    "drift": { "aktien": -0.011, "hyb": -0.009, "gold": 0.006, "ust10": 0.003, "ust2": 0.001, "usdjpy": -0.004 },
+    "drift": { "aktien": -0.011, "hyb": -0.009, "gold": 0.006, "ust10": 0.003, "ust2": 0.001, "usdjpy": -0.004, "krypto": -0.012 },
     "warn": ["Gerüchte über Liquiditätsprobleme bei einer großen Regionalbank.", "Händler berichten von nervösen Abflüssen bei Geldmarktfonds."],
     "start": "Bankenpanik: Kunden stürmen Filialen, die Börse bricht ein.", "end": "Die Notenbank stützt die Banken. Die Panik ebbt ab." },
   { "id": "oelschock", "name": "Ölschock", "weight": 1, "days": [10, 20], "vol": 1.4, "sentiment": -0.1,
@@ -32,7 +32,7 @@
     "warn": ["Die Erzeugerpreise steigen stärker als erwartet."],
     "start": "Inflationsschock: Die Teuerung erreicht den höchsten Stand seit Jahrzehnten.", "end": "Die Inflation sinkt. Anleihen erholen sich." },
   { "id": "kieuphorie", "name": "KI-Euphorie", "weight": 0.8, "days": [12, 25], "vol": 1.3, "sentiment": 0.15,
-    "drift": { "tech": 0.014, "aktien": 0.002, "copper": 0.004 },
+    "drift": { "tech": 0.014, "aktien": 0.002, "copper": 0.004, "krypto": 0.008 },
     "warn": ["Auf einer Konferenz in San Francisco wird eine neue Generation von KI-Systemen vorgestellt."],
     "start": "KI-Euphorie: Anleger stürzen sich auf Technologiewerte.", "end": "Die KI-Euphorie kühlt ab. Die ersten nehmen Gewinne mit." },
   { "id": "dollarkrise", "name": "Dollarschwäche", "weight": 0.6, "days": [10, 20], "vol": 1.2, "sentiment": -0.03,
@@ -46,5 +46,13 @@
   { "id": "konsumrausch", "name": "Konsumrausch", "weight": 0.7, "days": [10, 20], "vol": 1, "sentiment": 0.1,
     "drift": { "handel": 0.008, "logistik": 0.005, "aktien": 0.001 },
     "warn": ["Die Verbraucherstimmung steigt auf ein Rekordhoch."],
-    "start": "Konsumrausch: Die Amerikaner kaufen wie seit Jahren nicht.", "end": "Die Kauflaune normalisiert sich." }
+    "start": "Konsumrausch: Die Amerikaner kaufen wie seit Jahren nicht.", "end": "Die Kauflaune normalisiert sich." },
+  { "id": "kryptowinter", "name": "Kryptowinter", "weight": 0.7, "days": [15, 30], "vol": 1.3, "sentiment": -0.05,
+    "drift": { "krypto": -0.02 },
+    "warn": ["Eine große Kryptobörse verzögert Auszahlungen.", "Gerüchte über ein Loch in der Bilanz von Nebula."],
+    "start": "Kryptowinter: Die Börse Nebula ist zahlungsunfähig, Coins stürzen ab.", "end": "Der Kryptomarkt hat den Boden gefunden. Die Mutigen kaufen wieder." },
+  { "id": "kryptofieber", "name": "Kryptofieber", "weight": 0.7, "days": [15, 30], "vol": 1.2, "sentiment": 0.08,
+    "drift": { "krypto": 0.018 },
+    "warn": ["Ein großer Vermögensverwalter prüft Krypto-Fonds.", "In Taxis und Friseursalons reden alle über Mooncat."],
+    "start": "Kryptofieber: Fonds steigen ein, Kleinanleger stürmen die Börsen.", "end": "Das Kryptofieber kühlt ab. Wer zu spät kam, sitzt auf Verlusten." }
 ]

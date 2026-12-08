@@ -19,7 +19,7 @@ describe('Spielstart', () => {
   it('hat 12 Firmen mit Kursgeschichte und 20 Kontakte', () => {
     const g = fresh();
     expect(g.companies.filter((c) => !c.asset)).toHaveLength(12);
-    expect(g.companies.filter((c) => c.asset)).toHaveLength(10);
+    expect(g.companies.filter((c) => c.asset)).toHaveLength(13);
     expect(g.contacts).toHaveLength(20);
     for (const c of g.companies) {
       expect(c.closes.length).toBeGreaterThan(100);

@@ -4,7 +4,7 @@ import { bigMoney, pct } from '../../sim/format';
 import { PROFILES, REPORT_DAYS, investorValue, maxInvestment, repCap } from '../../sim/investors';
 import { useGame } from '../../store';
 import { useTalk } from '../Dialogue';
-import { initials } from './Staff';
+import { Portrait } from '../art/Portrait';
 
 export function Investors() {
   const g = useGame();
@@ -32,7 +32,7 @@ export function Investors() {
           return (
             <article key={i.id} className="person">
               <header>
-                <span className="avatar" aria-hidden="true">{initials(i.name)}</span>
+                <Portrait name={i.name} size={40} />
                 <div>
                   <strong>{i.name}</strong>
                   <span className="muted small">{p.label}</span>

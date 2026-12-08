@@ -80,7 +80,7 @@ function StartScreen() {
           Alle Firmen, Personen und Behörden in diesem Spiel sind erfunden. Das Spiel handelt von Insiderhandel, Bestechung und
           Druck auf Menschen. Das ist in der Wirklichkeit illegal und wird im Spiel als solches behandelt.
         </p>
-        <p className="version">Version 0.4 · Phase 4: Karriere, Offshore, Medien</p>
+        <p className="version">Version 0.5 · Phase 5: 3D-Büro und neue Märkte</p>
       </div>
     </div>
   );

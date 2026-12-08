@@ -5,6 +5,7 @@ import { dailyEvents, expireTips, publishDue } from './events';
 import { addNews } from './log';
 import { closeDay, stepPrices } from './market';
 import { decaySuspicion } from './suspicion';
+import { settleOptions } from './options';
 import { checkMargin, checkOrders, dailyCosts } from './trading';
 import type { GameState } from './types';
 
@@ -27,6 +28,7 @@ export function advance(g: GameState): TickResult {
   if (g.tick >= TICKS_PER_DAY) {
     closeDay(g);
     dailyCosts(g);
+    settleOptions(g);
     dailyBusiness(g);
     decaySuspicion(g);
     g.day += 1;

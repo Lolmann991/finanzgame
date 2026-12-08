@@ -1,6 +1,7 @@
 import { money } from '../sim/format';
 import { HEARINGS, TRIAL_OPTIONS, acquittalChance, canChoose, chooseDefense, closeTrial, defenseCost, settlementChance, type TrialOption } from '../sim/justice';
 import { useGame, useStore } from '../store';
+import { Scene } from './art/Scene';
 
 const VERDICT: Record<string, string> = {
   freispruch: 'Freispruch',
@@ -26,6 +27,7 @@ export function Trial() {
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="trial-title">
       <div className="overlay-card trial">
+        <Scene kind="gericht" label="Gerichtssaal" />
         <p className="muted small">Southern District of New York · Die Vereinigten Staaten gegen {t.accused ?? g.boss.name}</p>
         <h2 id="trial-title">{done ? `Urteil: ${VERDICT[t.verdict]}` : `Verhandlungstag ${t.hearing + 1} von ${HEARINGS}`}</h2>
 

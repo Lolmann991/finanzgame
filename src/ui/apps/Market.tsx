@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { analyse, analysisCost } from '../../sim/contacts';
 import { bigMoney, money, num, pct, price, quote } from '../../sim/format';
+import { OptionDesk } from './OptionDesk';
 import { assetOf, company, dayChange, isStock, marketCap } from '../../sim/market';
 import { buyingPower, execute, fee, placeOrder } from '../../sim/trading';
 import type { AssetClass, Company, OrderLabel, Sector } from '../../sim/types';
@@ -17,6 +18,7 @@ export const SECTOR_LABEL: Record<Sector, string> = {
   anleihen: 'Anleihen',
   rohstoffe: 'Rohstoffe',
   devisen: 'Devisen',
+  krypto: 'Krypto',
 };
 
 const GROUPS: { id: AssetClass; label: string }[] = [
@@ -24,9 +26,10 @@ const GROUPS: { id: AssetClass; label: string }[] = [
   { id: 'anleihe', label: 'Anleihen' },
   { id: 'rohstoff', label: 'Rohstoffe' },
   { id: 'waehrung', label: 'Währungen' },
+  { id: 'krypto', label: 'Krypto' },
 ];
 
-const UNIT_LABEL: Record<AssetClass, string> = { aktie: 'Aktien', anleihe: 'Stück', rohstoff: 'Einheiten', waehrung: 'Einheiten' };
+const UNIT_LABEL: Record<AssetClass, string> = { aktie: 'Aktien', anleihe: 'Stück', rohstoff: 'Einheiten', waehrung: 'Einheiten', krypto: 'Coins' };
 
 const px = (c: Company, v: number) => quote(v, c.decimals ?? 2);
 
@@ -233,6 +236,7 @@ function CompanyDetail() {
           )}
         </form>
       </div>
+      {stock && <OptionDesk companyId={c.id} />}
     </div>
   );
 }

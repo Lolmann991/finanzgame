@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { saveGame } from './save';
+import { maxWindows } from './sim/office';
 import { newGame } from './sim/setup';
 import { advance } from './sim/tick';
 import type { Difficulty, GameState } from './sim/types';
@@ -26,6 +27,9 @@ interface Store {
   rev: number;
   windows: Win[];
   topZ: number;
+  /** Blick ins 3D-Büro oder auf den Bildschirm */
+  view: 'office' | 'desktop';
+  setView: (v: 'office' | 'desktop') => void;
   selectedCompany: string;
   selectedContact: string;
   selectedMail: string | null;
@@ -75,6 +79,8 @@ export const useStore = create<Store>((set, get) => ({
   rev: 0,
   windows: [],
   topZ: 1,
+  view: 'office',
+  setView: (view) => set({ view }),
   selectedCompany: 'quillon',
   selectedContact: 'brennan',
   selectedMail: null,
@@ -97,7 +103,7 @@ export const useStore = create<Store>((set, get) => ({
           { id: 'tutorial', ...DEFAULT_POS.tutorial, z: 2 },
         ]
       : [{ id: 'market', ...DEFAULT_POS.market, z: 1 }];
-    set({ game: g, rev: get().rev + 1, windows, topZ: 3, selectedMail: g.mails[0]?.id ?? null });
+    set({ game: g, rev: get().rev + 1, windows, topZ: 3, selectedMail: g.mails[0]?.id ?? null, view: 'office' });
     get().saveNow();
   },
 
@@ -137,7 +143,14 @@ export const useStore = create<Store>((set, get) => ({
     if (w) {
       set({ windows: windows.map((x) => (x.id === id ? { ...x, z: topZ } : x)), topZ: topZ + 1 });
     } else {
-      set({ windows: [...windows, { id, ...DEFAULT_POS[id], z: topZ }], topZ: topZ + 1 });
+      // Auf einen kleinen Bildschirm passen nur wenige Programme: das älteste geht zu.
+      const g = get().game;
+      let rest = windows;
+      if (g && rest.length >= maxWindows(g)) {
+        const oldest = [...rest].sort((a, b) => a.z - b.z)[0];
+        rest = rest.filter((x) => x !== oldest);
+      }
+      set({ windows: [...rest, { id, ...DEFAULT_POS[id], z: topZ }], topZ: topZ + 1 });
     }
     if (id === 'market') get().tutorial('market');
     if (id === 'risk') get().tutorial('risk');

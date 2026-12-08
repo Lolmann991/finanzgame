@@ -67,7 +67,7 @@ export function checkInsiderTrading(g: GameState, ev: MarketEvent): number {
   for (const t of g.trades) {
     if (t.companyId !== ev.companyId) continue;
     if (t.day < ev.createdDay) break; // trades sind neueste zuerst
-    if (Math.sign(t.qty) === dir) aligned += Math.abs(t.qty * t.price);
+    if (Math.sign(t.qty) === dir) aligned += Math.abs(t.qty * t.price) * (t.option ? 1.5 : 1);
   }
   if (aligned < 10000) return 0;
   const hadTip = g.tips.some((t) => t.eventId === ev.id);

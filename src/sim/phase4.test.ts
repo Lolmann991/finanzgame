@@ -271,7 +271,7 @@ describe('Spielstände', () => {
     for (const k of ['difficulty', 'career', 'offshore', 'media', 'life']) delete (g as Record<string, unknown>)[k];
     (g as { version: number }).version = 3;
     const back = parseSave(JSON.stringify(g));
-    expect(back.version).toBe(4);
+    expect(back.version).toBe(5);
     expect(back.difficulty).toBe('normal');
     expect(back.career.chapter).toBe(2);
     expect(back.life.stress).toBeGreaterThanOrEqual(0);

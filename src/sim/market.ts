@@ -20,6 +20,7 @@ export const RATE_SENSITIVITY: Record<Sector, number> = {
   anleihen: 0,
   rohstoffe: 0,
   devisen: 0,
+  krypto: 0,
 };
 
 export const assetOf = (c: Company) => c.asset ?? 'aktie';
@@ -80,7 +81,8 @@ export function closeDay(g: GameState, only: Company[] | null = null): void {
     c.fair *= 1 + c.growth / 250;
     // Rohstoffe, Anleihen und Devisen haben keinen Gewinn: ihr fairer Wert wandert zufällig.
     // Sie pendeln langfristig um ihren Normalwert.
-    if (c.asset) c.fair *= Math.exp(gauss(g) * c.vol * 0.4 + 0.004 * Math.log((c.eps * c.pe) / c.fair));
+    if (c.asset === 'krypto') c.fair *= Math.exp(gauss(g) * c.vol * 0.7 + 0.0015 * Math.log((c.eps * c.pe) / c.fair));
+    else if (c.asset) c.fair *= Math.exp(gauss(g) * c.vol * 0.4 + 0.004 * Math.log((c.eps * c.pe) / c.fair));
     // Krise oder Boom: tägliche Verschiebung nach Wertpapier oder Branche
     if (r) c.fair *= 1 + (r.drift[c.id] ?? r.drift[c.sector] ?? (isStock(c) ? (r.drift.aktien ?? 0) : 0));
     c.open = c.price;

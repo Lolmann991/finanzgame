@@ -1,6 +1,7 @@
 import { diff } from './difficulty';
 import { power, stage } from './firm';
 import { mediaCost, mediaValue } from './media';
+import { optionsValue } from './options';
 import { addMail } from './log';
 import { company, marketCap } from './market';
 import { newId } from './rng';
@@ -39,7 +40,7 @@ export function grossExposure(g: GameState): number {
 export const holdingsValue = (g: GameState) => g.ventures.reduce((s, v) => (v.status === 'gekauft' ? s + v.value : s), 0) + mediaValue(g);
 
 /** Eigenkapital: Bargeld, Wertpapiere und Beteiligungen */
-export const equity = (g: GameState) => g.cash + positionValue(g) + holdingsValue(g);
+export const equity = (g: GameState) => g.cash + positionValue(g) + holdingsValue(g) + optionsValue(g);
 
 export function buyingPower(g: GameState): number {
   return Math.max(0, equity(g) * MAX_LEVERAGE - grossExposure(g));

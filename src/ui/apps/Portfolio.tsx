@@ -5,6 +5,7 @@ import { company } from '../../sim/market';
 import { stage } from '../../sim/firm';
 import { MAX_LEVERAGE, buyingPower, cancelOrder, equity, grossExposure } from '../../sim/trading';
 import { useGame, useStore } from '../../store';
+import { OptionTable } from './OptionDesk';
 
 export function Portfolio() {
   const g = useGame();
@@ -60,6 +61,13 @@ export function Portfolio() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {g.options.length > 0 && (
+        <>
+          <h3>Optionen</h3>
+          <OptionTable list={g.options} link={goTo} />
+        </>
       )}
 
       <h3>Offene Orders</h3>

@@ -26,7 +26,7 @@ function hireRole(g: GameState, role: GameState['staff'][number]['role'], skill 
 describe('Kanzlei', () => {
   it('startet als Boutique mit Bewerbern und einem Interessenten', () => {
     const g = fresh();
-    expect(g.version).toBe(4);
+    expect(g.version).toBe(5);
     expect(g.firm.stage).toBe(0);
     expect(g.candidates.length).toBeGreaterThanOrEqual(3);
     expect(g.investors.filter((i) => i.status === 'interessent')).toHaveLength(1);
@@ -291,7 +291,7 @@ describe('Spielstände', () => {
     g.version = 1;
     (g as unknown as GameState).cash += 100_000;
     const back = parseSave(JSON.stringify(g));
-    expect(back.version).toBe(4);
+    expect(back.version).toBe(5);
     expect(back.firm.stage).toBe(0);
     expect(fundReturn(back)).toBeCloseTo(0.2, 2);
     expect(back.candidates.length).toBeGreaterThan(0);

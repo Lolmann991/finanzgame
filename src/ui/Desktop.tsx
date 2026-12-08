@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { exportGame } from '../save';
 import { formatClock, formatDate } from '../sim/calendar';
 import { bigMoney, money, pct } from '../sim/format';
@@ -33,6 +33,7 @@ import { Tutorial } from './apps/Tutorial';
 import { Icon } from './Icon';
 import { Skyline } from './Skyline';
 import { Window } from './Window';
+import { Scene, type SceneKind } from './art/Scene';
 
 export const APPS: { id: AppId; title: string; key: string; w: number; h: number }[] = [
   { id: 'market', title: 'Börse', key: 'b', w: 900, h: 600 },
@@ -72,6 +73,8 @@ const CONTENT: Record<AppId, () => React.JSX.Element> = {
   tutorial: Tutorial,
 };
 
+const Office3D = lazy(() => import('./office/Office3D'));
+
 export function Desktop() {
   const g = useGame();
   const windows = useStore((s) => s.windows);
@@ -81,6 +84,8 @@ export function Desktop() {
   const toggle = useStore((s) => s.toggle);
   const close = useStore((s) => s.close);
   const saveNow = useStore((s) => s.saveNow);
+  const view = useStore((s) => s.view);
+  const setView = useStore((s) => s.setView);
   const deskRef = useRef<HTMLDivElement>(null);
   const [deskW, setDeskW] = useState(1200);
 
@@ -115,6 +120,12 @@ export function Desktop() {
     };
   }, [saveNow]);
 
+  // Wer anruft oder vor Gericht muss, holt dich an den Schreibtisch.
+  const urgent = !!(g.dialogue || g.trial?.pending || (g.career.ending && !g.career.open) || g.gameOver);
+  useEffect(() => {
+    if (urgent && view === 'office') setView('desktop');
+  }, [urgent, view, setView]);
+
   // Tastatursteuerung: Leertaste pausiert, 1–3 Tempo, Buchstaben öffnen Apps, Esc schließt.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -132,12 +143,19 @@ export function Desktop() {
           g.speed = [1, 2, 4][Number(e.key) - 1];
           g.paused = false;
         });
+      } else if ((e.key === 'z' || e.key === 'Z') && useStore.getState().view === 'desktop') {
+        useStore.getState().setView('office');
       } else if (e.key === 'Escape') {
         const top = [...useStore.getState().windows].sort((a, b) => b.z - a.z)[0];
         if (top) close(top.id);
       } else {
         const app = APPS.find((a) => a.key === e.key.toLowerCase());
-        if (app) toggle(app.id);
+        if (app) {
+          if (useStore.getState().view === 'office') {
+            useStore.getState().setView('desktop');
+            useStore.getState().open(app.id);
+          } else toggle(app.id);
+        }
       }
     }
     window.addEventListener('keydown', onKey);
@@ -200,6 +218,11 @@ export function Desktop() {
         ))}
       </nav>
       <span className="sr-only">Eigenkapital {money(eq)}</span>
+      {view === 'office' && (
+        <Suspense fallback={<div className="office3d loading">Das Büro wird geladen …</div>}>
+          <Office3D />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -210,6 +233,8 @@ function MenuBar() {
   const quit = useStore((s) => s.quit);
   const open = useStore((s) => s.open);
   const saveNow = useStore((s) => s.saveNow);
+  const setView = useStore((s) => s.setView);
+  const view = useStore((s) => s.view);
   const lastSaved = useStore((s) => s.lastSaved);
   const [menu, setMenu] = useState(false);
   const eq = equity(g);
@@ -250,6 +275,9 @@ function MenuBar() {
         <span className={change >= 0 ? 'up' : 'down'}>{pct(change)}</span>
       </div>
       <div className="mb-right">
+        <button className={`mb-btn ${view === 'office' ? 'on' : ''}`} onClick={() => setView(view === 'office' ? 'desktop' : 'office')} title="Zwischen Büro und Bildschirm wechseln (Taste Z)">
+          {view === 'office' ? 'Bildschirm' : 'Büro'}
+        </button>
         <button className="mb-btn" onClick={() => saveNow(false)} title={lastSaved ? `Automatisch gespeichert um ${new Date(lastSaved).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : 'Im Browser speichern'}>
           Speichern
         </button>
@@ -338,6 +366,7 @@ function EndingScreen() {
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="end-title">
       <div className={`overlay-card ending-card ${e.kind}`}>
+        <Scene kind={e.id as SceneKind} />
         <p className={`kind ${e.kind}`}>{KIND_LABEL[e.kind]}</p>
         <h2 id="end-title">{e.title}</h2>
         <p>{e.text}</p>
@@ -363,6 +392,7 @@ function GameOver() {
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="go-title">
       <div className="overlay-card ending-card absturz">
+        <Scene kind={g.gameOver?.reason === 'anklage' ? 'gericht' : 'absturz'} />
         <p className="kind absturz">{KIND_LABEL.absturz}</p>
         <h2 id="go-title">{a.title}</h2>
         <p>{text}</p>

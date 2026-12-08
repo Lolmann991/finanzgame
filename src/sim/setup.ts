@@ -6,7 +6,7 @@ import { scheduleEvent } from './events';
 import { closeDay, stepPrices } from './market';
 import { between } from './rng';
 import { growthMail, welcomeMail } from './tutorial';
-import type { Company, CompanyDef, ContactDef, Difficulty, GameState } from './types';
+import type { Company, CompanyDef, ContactDef, Difficulty, GameState, Office } from './types';
 import { DIFFICULTY } from './difficulty';
 import { careerFromStage, newCareer } from './career';
 import { BANKS } from './offshore';
@@ -31,7 +31,7 @@ export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts
   const difficulty = opts.difficulty ?? 'normal';
   const cash = DIFFICULTY[difficulty].cash;
   const g: GameState = {
-    version: 4,
+    version: 5,
     seed,
     rng: seed,
     day: 0,
@@ -77,6 +77,8 @@ export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts
     offshore: newOffshore(),
     media: [],
     life: newLife(),
+    options: [],
+    office: newOffice(),
   };
 
   g.companies = [...(companies as CompanyDef[]), ...(instruments as CompanyDef[])].map((d) => makeCompany(g, d));
@@ -114,6 +116,10 @@ function makeCompany(g: GameState, d: CompanyDef): Company {
 export function migrate(g: GameState): GameState {
   const old = g as unknown as { version: number };
   // Felder aus Phase 3 zuerst, weil das Kapital jetzt auch Beteiligungen zählt
+  if (old.version < 5) {
+    g.options = [];
+    g.office = newOffice();
+  }
   if (old.version < 4) {
     // Phase-4-Felder zuerst, weil Kosten und Kapital sie schon lesen
     g.difficulty = 'normal';
@@ -147,13 +153,7 @@ export function migrate(g: GameState): GameState {
     if (g.day >= 4) growthMail(g);
   }
   if (old.version === 2) {
-    // Neue Märkte mit eigener Kursgeschichte
-    const added = (instruments as CompanyDef[]).filter((d) => !g.companies.some((c) => c.id === d.id)).map((d) => makeCompany(g, d));
-    g.companies.push(...added);
-    for (let d = 0; d < HISTORY_DAYS; d++) {
-      for (let t = 0; t < TICKS_PER_DAY; t++) stepPrices(g, added);
-      closeDay(g, added);
-    }
+    addMissingInstruments(g);
     createRivals(g);
     listVenture(g);
     old.version = 3;
@@ -164,9 +164,29 @@ export function migrate(g: GameState): GameState {
     g.media = [];
     g.life = newLife();
     g.career = careerFromStage(g);
-    g.version = 4;
+    old.version = 4;
+  }
+  if (old.version === 4) {
+    // Krypto kommt mit eigener Kursgeschichte dazu
+    addMissingInstruments(g);
+    g.version = 5;
   }
   return g;
+}
+
+/** Neue Märkte mit eigener Kursgeschichte */
+function addMissingInstruments(g: GameState) {
+  const added = (instruments as CompanyDef[]).filter((d) => !g.companies.some((c) => c.id === d.id)).map((d) => makeCompany(g, d));
+  if (!added.length) return;
+  g.companies.push(...added);
+  for (let d = 0; d < HISTORY_DAYS; d++) {
+    for (let t = 0; t < TICKS_PER_DAY; t++) stepPrices(g, added);
+    closeDay(g, added);
+  }
+}
+
+export function newOffice(): Office {
+  return { device: 'laptop', style: 'modern', decor: [] };
 }
 
 function newOffshore() {

@@ -1,4 +1,5 @@
 import { diff } from './difficulty';
+import { decorRelief } from './office';
 import { addRep, nav, playerWealth } from './firm';
 import { scale } from './incidents';
 import { addMail, addNews } from './log';
@@ -106,7 +107,7 @@ export function workload(g: GameState): number {
 
 /** Wie viel Stress pro Tag abgebaut wird */
 export function relief(g: GameState): number {
-  return 0.6 + g.life.properties.reduce((s, p) => s + (LUXURY[p.id]?.relief ?? 0), 0);
+  return 0.6 + g.life.properties.reduce((s, p) => s + (LUXURY[p.id]?.relief ?? 0), 0) + decorRelief(g);
 }
 
 export function dailyLife(g: GameState): void {

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ANSWER_HINT, ANSWER_LABEL, answer, concludeDialogue, leaveDialogue, persona, stakes, startDialogue } from '../sim/dialogue';
 import type { DialogueKind } from '../sim/types';
 import { useGame, useStore } from '../store';
-import { initials } from './apps/Staff';
+import { Portrait } from './art/Portrait';
 
 /** Startet ein Gespräch und meldet, wenn es nicht geht. */
 export function useTalk() {
@@ -44,7 +44,7 @@ export function DialogueView() {
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="dlg-name">
       <div className="dialogue">
         <header className="dlg-head">
-          <span className="avatar big" aria-hidden="true">{initials(d.name)}</span>
+          <Portrait name={d.name} size={64} mood={d.result === 'zusage' ? 'smile' : d.result === 'absage' ? 'serious' : 'neutral'} />
           <div>
             <span className="muted small">{KIND_TITLE[d.kind]}</span>
             <h2 id="dlg-name">{d.name}</h2>
