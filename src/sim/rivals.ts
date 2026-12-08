@@ -1,3 +1,4 @@
+import { diff } from './difficulty';
 import { addRep } from './firm';
 import { scale } from './incidents';
 import { addMail, addNews } from './log';
@@ -150,7 +151,7 @@ export function dailyRivals(g: GameState): void {
     if (myRep > r.rep || equity(g) > r.capital) r.hostility = clamp(r.hostility + 0.12, 0, 100);
     else r.hostility = clamp(r.hostility - 0.05, 0, 100);
 
-    if (rand(g) < 0.05 + r.hostility / 1000) move(g, r);
+    if (rand(g) < (0.05 + r.hostility / 1000) * diff(g).rivals) move(g, r);
 
     // Die Aufsicht erwischt auch Rivalen.
     if (r.suspicion >= 100) {

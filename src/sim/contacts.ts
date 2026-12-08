@@ -16,7 +16,12 @@ export const ACTIVITIES: Record<Activity, { label: string; cost: number; line: s
 /** Termine pro Tag */
 export const APPOINTMENTS_PER_DAY = 2;
 /** Netzwerker im Team schaffen zusätzliche Termine. */
-export const appointmentsPerDay = (g: GameState) => APPOINTMENTS_PER_DAY + Math.floor(Math.min(1.5, power(g, 'networker')) * 1.4);
+export function appointmentsPerDay(g: GameState): number {
+  if (g.life && g.day < g.life.awayUntil) return 0;
+  const n = APPOINTMENTS_PER_DAY + Math.floor(Math.min(1.5, power(g, 'networker')) * 1.4);
+  // Wer ausgebrannt ist, schafft weniger.
+  return g.life && g.life.stress >= 75 ? Math.max(1, n - 1) : n;
+}
 
 /** Mindestbeziehung, um um einen Tipp zu bitten */
 export const TIP_MIN_RELATIONSHIP = 35;
@@ -46,6 +51,12 @@ export function relationshipLabel(r: number): string {
 }
 
 /** Ein Treffen stärkt die Beziehung, mehr noch, wenn die Aktivität dem Kontakt gefällt. */
+/** Wer auf die Yacht einlädt oder Kunst zeigen kann, beeindruckt mehr. */
+function luxuryBonus(g: GameState): number {
+  const own = new Set((g.life?.properties ?? []).map((p) => p.id));
+  return (own.has('yacht') ? 0.3 : 0) + (own.has('kunst') ? 0.1 : 0) + (own.has('villa') ? 0.1 : 0);
+}
+
 export function meet(g: GameState, id: string, activity: Activity): ContactResult {
   const c = contact(g, id);
   const a = ACTIVITIES[activity];
@@ -56,7 +67,7 @@ export function meet(g: GameState, id: string, activity: Activity): ContactResul
   g.appointmentsLeft -= 1;
   c.lastMet = g.day;
   const liked = c.likes === activity;
-  const gain = (4 + (liked ? 10 : 0) + rand(g) * 3) * (1 - c.relationship / 150) * (1 + 0.4 * Math.min(1, power(g, 'networker')));
+  const gain = (4 + (liked ? 10 : 0) + rand(g) * 3) * (1 - c.relationship / 150) * (1 + 0.4 * Math.min(1, power(g, 'networker'))) * (1 + luxuryBonus(g));
   c.relationship = clamp(c.relationship + gain, 0, 100);
   const firstTime = !c.likesKnown;
   c.likesKnown = true;

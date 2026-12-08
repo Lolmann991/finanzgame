@@ -4,7 +4,7 @@ Eine Wirtschaftssimulation im Browser: Du übernimmst eine kleine Finanzkanzlei 
 
 Spielen: https://lolmann991.github.io/finanzgame/
 
-## Stand: Phase 3, Krisen, Rivalen, Justiz
+## Stand: Phase 4, Karriere, Offshore, Medien
 
 Phase 1, Kern-Schleife:
 
@@ -36,7 +36,17 @@ Phase 3, Krisen, Rivalen, Justiz:
 - Ermittlung, Anklage und Prozess mit drei Verhandlungstagen: Staranwälte, Schweigen, Kooperation, Zeugen beeinflussen, Vergleich. Nach einer Verurteilung übernimmt ein Nachfolger, nach der zweiten ist Schluss
 - Balancing-Läufe mit sechs Bot-Strategien über je ein Spieljahr (`src/sim/balance.test.ts`): keine Strategie gewinnt immer
 
-Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I/T öffnen die Programme, Esc schließt das oberste Fenster.
+Phase 4, Karriere, Offshore, Medien:
+
+- Karriere in fünf Kapiteln (Pearl Street bis Park Avenue) mit Zielen und Tagebuch (Taste C)
+- Enden: zwei gute (Sauberer Ruhestand, Legende der Wall Street), zwei zwiespältige (Der Strippenzieher, Abgang in die Karibik) und drei Abstürze (Bankrott, Lizenz entzogen, Ausgebrannt). Nach einem guten oder zwiespältigen Ende geht es im offenen Spiel weiter
+- Offshore ab dem Investmenthaus (Taste O): seltene Angebote von 50 Mio. $ bis 200 Mrd. $, Provision und Verdacht nach der Tabelle aus dem Konzept, Tarnung über Briefkastenfirmen, Datenlecks, eigenes Nummernkonto
+- Eigene Medien ab der Kanzlei (Taste G): Newsletter, Social-Media-Kanal, Wirtschaftszeitung und TV-Sender mit Reichweite und Glaubwürdigkeit. Berichte bewegen Kurse, schaden Rivalen oder polieren den Ruf; Kursmanipulation fällt auf, Redakteure packen aus, Rivalen schreiben zurück
+- Privatleben (Taste L): Sportwagen bis Yacht, Stress mit Zusammenbruch, Familie mit Scheidung, Presseinteresse, freie Wochenenden und Urlaub
+- Schwierigkeit Leicht, Normal oder Hart beim Spielstart, später im Fenster Karriere umstellbar
+- Zehn neue Zwischenfälle rund um Familie, Presse und Medien
+
+Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I/T/G/O/L/C öffnen die Programme, Esc schließt das oberste Fenster.
 
 ## Entwickeln
 

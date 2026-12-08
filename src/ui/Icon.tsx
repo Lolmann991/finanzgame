@@ -63,6 +63,30 @@ const PATHS: Record<AppId, React.JSX.Element> = {
       <path d="M8 17h1M12 17h1M16 17h1" />
     </>
   ),
+  career: (
+    <>
+      <path d="M5 21V4h10l-1.5 3.5L15 11H5" />
+      <path d="M5 21h4" />
+    </>
+  ),
+  media: (
+    <>
+      <rect x="3" y="6" width="18" height="12" rx="2" />
+      <path d="M8 3l4 3 4-3M7 10h6M7 14h4M16.5 10.5v3" />
+    </>
+  ),
+  life: (
+    <>
+      <path d="M3 11l9-7 9 7" />
+      <path d="M5 10v10h14V10M10 20v-4.5a2 2 0 014 0V20" />
+    </>
+  ),
+  offshore: (
+    <>
+      <path d="M12 3v15M8 7h8" />
+      <path d="M4 14c0 4 3.6 6 8 6s8-2 8-6M4 14l-1.5 1.5M20 14l1.5 1.5" />
+    </>
+  ),
   tutorial: (
     <>
       <path d="M4 5h16v14H4z" />

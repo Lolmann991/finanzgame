@@ -7,9 +7,18 @@ import { LEVELS } from '../sim/suspicion';
 import { stocks } from '../sim/market';
 import { Trial } from './Trial';
 import { equity } from '../sim/trading';
+import type { GameState } from '../sim/types';
 import { useGame, useStore, type AppId } from '../store';
 import { Contacts } from './apps/Contacts';
+import { Career } from './apps/Career';
 import { Deals } from './apps/Deals';
+import { Life } from './apps/Life';
+import { Media } from './apps/Media';
+import { Offshore } from './apps/Offshore';
+import { ABSTURZ, ENDINGS, KIND_LABEL, continueOpen, summary } from '../sim/career';
+import { mediaUnlocked } from '../sim/media';
+import { offshoreUnlocked } from '../sim/offshore';
+import { away } from '../sim/life';
 import { Firm } from './apps/Firm';
 import { Investors } from './apps/Investors';
 import { Mandates } from './apps/Mandates';
@@ -37,6 +46,10 @@ export const APPS: { id: AppId; title: string; key: string; w: number; h: number
   { id: 'mandates', title: 'Mandate', key: 'a', w: 640, h: 600 },
   { id: 'investors', title: 'Investoren', key: 'i', w: 820, h: 600 },
   { id: 'deals', title: 'Beteiligungen', key: 't', w: 760, h: 640 },
+  { id: 'media', title: 'Medien', key: 'g', w: 720, h: 620 },
+  { id: 'offshore', title: 'Offshore', key: 'o', w: 720, h: 600 },
+  { id: 'life', title: 'Privatleben', key: 'l', w: 720, h: 640 },
+  { id: 'career', title: 'Karriere', key: 'c', w: 680, h: 640 },
   { id: 'tutorial', title: 'Erste Woche', key: 'e', w: 340, h: 470 },
 ];
 
@@ -52,6 +65,10 @@ const CONTENT: Record<AppId, () => React.JSX.Element> = {
   mandates: Mandates,
   investors: Investors,
   deals: Deals,
+  career: Career,
+  media: Media,
+  life: Life,
+  offshore: Offshore,
   tutorial: Tutorial,
 };
 
@@ -157,11 +174,12 @@ export function Desktop() {
           ))}
         </div>
         {g.dialogue && !g.gameOver && <DialogueView />}
-        {g.trial?.pending && !g.dialogue && <Trial />}
+        {g.trial?.pending && !g.dialogue && !g.career.ending && <Trial />}
+        {g.career.ending && !g.career.open && !g.gameOver && <EndingScreen />}
         {g.gameOver && <GameOver />}
       </div>
       <nav className="dock" aria-label="Programme">
-        {APPS.filter((a) => a.id !== 'tutorial' || (g.tutorial.active && !g.tutorial.finished)).map((a) => (
+        {APPS.filter((a) => visible(g, a.id)).map((a) => (
           <button
             key={a.id}
             className={`dock-item ${windows.some((w) => w.id === a.id) ? 'open' : ''}`}
@@ -175,6 +193,8 @@ export function Desktop() {
             {a.id === 'mandates' && offers > 0 && <b className="badge">{offers}</b>}
             {a.id === 'investors' && prospects > 0 && <b className="badge">{prospects}</b>}
             {a.id === 'deals' && dealNews > 0 && <b className="badge">{dealNews}</b>}
+            {a.id === 'offshore' && g.offshore.offers.length > 0 && <b className="badge">{g.offshore.offers.length}</b>}
+            {a.id === 'life' && g.life.stress >= 75 && <b className="badge warn" title="Stress">!</b>}
             {a.id === 'staff' && unhappy > 0 && <b className="badge warn" title="Unzufriedene Mitarbeiter">{unhappy}</b>}
           </button>
         ))}
@@ -215,6 +235,10 @@ function MenuBar() {
           <button className={`mb-crisis ${g.day < g.crisis.endDay ? '' : 'calm'}`} onClick={() => open('news')} title={g.day < g.crisis.endDay ? 'Eine Krise bewegt die Märkte.' : 'Die Krise ist vorbei, die Märkte erholen sich.'}>
             {g.day < g.crisis.endDay ? g.crisis.name : `Nach: ${g.crisis.name}`}
           </button>
+        )}
+        {away(g) && <button className="mb-crisis calm" onClick={() => open('life')}>Nicht im Büro</button>}
+        {g.life.stress >= 60 && !away(g) && (
+          <button className="mb-crisis trial" onClick={() => open('life')} title="Stress: ab 75 weniger Termine, bei 100 Zusammenbruch">Stress {Math.round(g.life.stress)}</button>
         )}
         {g.trial && g.trial.verdict === 'offen' && (
           <span className="mb-crisis trial" title="Der Prozess läuft">Prozess · Tag {g.trial.hearing + 1} von 3</span>
@@ -282,29 +306,72 @@ function Ticker() {
   );
 }
 
+/** Welche Programme im Dock erscheinen */
+function visible(g: GameState, id: AppId): boolean {
+  if (id === 'tutorial') return g.tutorial.active && !g.tutorial.finished;
+  if (id === 'media') return mediaUnlocked(g);
+  if (id === 'offshore') return offshoreUnlocked(g) || g.offshore.offers.length > 0 || g.offshore.transfers.length > 0 || g.offshore.stash > 0;
+  return true;
+}
+
+function Summary() {
+  const g = useGame();
+  const s = summary(g);
+  return (
+    <dl className="cfacts ending-sum">
+      <dt>Durchgehalten</dt><dd>{s.days} Handelstage, bis {formatDate(g.gameOver?.day ?? g.career.ending?.day ?? g.day)}</dd>
+      <dt>Erreicht</dt><dd>{stage(g).name}, Kapitel {s.chapter} von 5</dd>
+      <dt>Privatvermögen</dt><dd>{bigMoney(s.wealth)}</dd>
+      <dt>Ruf</dt><dd>öffentlich {Math.round(s.repPublic)}, Hinterzimmer {Math.round(s.repShadow)}</dd>
+      <dt>Mandate, Turnarounds</dt><dd>{s.mandates} erfolgreich, {s.turnarounds} mit Gewinn verkauft</dd>
+      {s.bosses > 1 && (<><dt>Chefs</dt><dd>{s.bosses}, Verurteilungen {s.convictions}</dd></>)}
+    </dl>
+  );
+}
+
+function EndingScreen() {
+  const g = useGame();
+  const act = useStore((s) => s.act);
+  const newGame = useStore((s) => s.newGame);
+  const quit = useStore((s) => s.quit);
+  const e = ENDINGS.find((x) => x.id === g.career.ending!.id)!;
+  return (
+    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="end-title">
+      <div className={`overlay-card ending-card ${e.kind}`}>
+        <p className={`kind ${e.kind}`}>{KIND_LABEL[e.kind]}</p>
+        <h2 id="end-title">{e.title}</h2>
+        <p>{e.text}</p>
+        <Summary />
+        <div className="row wrap">
+          {e.canContinue && (
+            <button className="btn primary" onClick={() => act(continueOpen)}>Im offenen Spiel weitermachen</button>
+          )}
+          <button className={`btn ${e.canContinue ? '' : 'primary'}`} onClick={() => newGame(g.difficulty)}>Neues Spiel</button>
+          <button className="btn ghost" onClick={quit}>Zum Startbildschirm</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function GameOver() {
   const g = useGame();
   const newGame = useStore((s) => s.newGame);
   const quit = useStore((s) => s.quit);
-  const bankrupt = g.gameOver?.reason === 'bankrott';
-  const gens = g.boss.generation;
+  const a = ABSTURZ[g.gameOver?.reason ?? 'bankrott'];
+  const text = g.gameOver?.reason === 'anklage' ? `${g.trial?.accused ?? g.boss.name} ist verurteilt. ${a.text}` : a.text;
   return (
     <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="go-title">
-      <div className="overlay-card">
-        <h2 id="go-title">{bankrupt ? 'Bankrott' : 'Lizenz entzogen'}</h2>
-        <p>
-          {bankrupt
-            ? 'Das Kapital ist aufgezehrt. Die Bank schließt die Konten, die Kanzlei ist am Ende.'
-            : `${g.trial?.accused ?? g.boss.name} ist verurteilt. Nach der zweiten Verurteilung im Haus entzieht die Aufsicht ${g.firm.name} die Lizenz. Die Türen bleiben zu.`}
-        </p>
-        <p className="hint">
-          Durchgehalten bis {formatDate(g.gameOver?.day ?? g.day)}{gens > 1 ? `, mit ${gens} Chefs` : ''}. Höchste Stufe: {stage(g).name}.
-        </p>
-        {g.trial && g.trial.log.length > 0 && (
+      <div className="overlay-card ending-card absturz">
+        <p className="kind absturz">{KIND_LABEL.absturz}</p>
+        <h2 id="go-title">{a.title}</h2>
+        <p>{text}</p>
+        {g.trial && g.trial.log.length > 0 && g.gameOver?.reason === 'anklage' && (
           <ul className="trial-log small">{g.trial.log.map((l, i) => <li key={i}>{l}</li>)}</ul>
         )}
+        <Summary />
         <div className="row">
-          <button className="btn primary" onClick={newGame}>Neues Spiel</button>
+          <button className="btn primary" onClick={() => newGame(g.difficulty)}>Neues Spiel</button>
           <button className="btn ghost" onClick={quit}>Zum Startbildschirm</button>
         </div>
       </div>

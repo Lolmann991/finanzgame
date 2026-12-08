@@ -1,4 +1,6 @@
+import { diff } from './difficulty';
 import { power, stage } from './firm';
+import { mediaCost, mediaValue } from './media';
 import { addMail } from './log';
 import { company, marketCap } from './market';
 import { newId } from './rng';
@@ -34,7 +36,7 @@ export function grossExposure(g: GameState): number {
 }
 
 /** Wert der eigenen Firmenbeteiligungen */
-export const holdingsValue = (g: GameState) => g.ventures.reduce((s, v) => (v.status === 'gekauft' ? s + v.value : s), 0);
+export const holdingsValue = (g: GameState) => g.ventures.reduce((s, v) => (v.status === 'gekauft' ? s + v.value : s), 0) + mediaValue(g);
 
 /** Eigenkapital: Bargeld, Wertpapiere und Beteiligungen */
 export const equity = (g: GameState) => g.cash + positionValue(g) + holdingsValue(g);
@@ -162,7 +164,7 @@ export function checkMargin(g: GameState): boolean {
 
 /** Tageskosten: Büromiete je nach Kanzleistufe, Zinsen auf geliehenes Geld, Leihgebühr für Leerverkäufe. */
 export function dailyCosts(g: GameState): number {
-  let cost = stage(g).rent;
+  let cost = stage(g).rent * diff(g).rent + mediaCost(g);
   if (g.cash < 0) cost += -g.cash * 0.0003;
   for (const [id, p] of Object.entries(g.positions)) {
     const c = company(g, id);

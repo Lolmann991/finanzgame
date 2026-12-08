@@ -12,6 +12,10 @@ import { dailyIncidents } from './incidents';
 import { dailyTrial } from './justice';
 import { dailyRivals } from './rivals';
 import { dailyVentures } from './turnaround';
+import { dailyCareer } from './career';
+import { dailyLife } from './life';
+import { dailyMedia } from './media';
+import { dailyOffshore } from './offshore';
 import type { GameState } from './types';
 
 /** Alles, was die Kanzlei am Ende eines Handelstages erledigt. */
@@ -26,6 +30,10 @@ export function dailyBusiness(g: GameState): void {
   dailyRivals(g);
   dailyVentures(g);
   dailyTrial(g);
+  dailyMedia(g);
+  dailyOffshore(g);
+  dailyLife(g);
+  dailyCareer(g);
   if (g.day % 5 === 0) analystMemo(g);
   if (g.day % 20 === 0) monthlyPerformance(g);
   stageReady(g);

@@ -138,6 +138,7 @@ function verdict(g: GameState, v: 'freispruch' | 'vergleich' | 'schuldig'): void
     return;
   }
   g.boss.convictions += 1;
+  g.life.press = Math.min(100, g.life.press + 30);
   addNews(g, `${g.boss.name} wegen Insiderhandels verurteilt.`, null, -1);
   if (g.boss.convictions >= 2) {
     t.log.push('Urteil: schuldig. Nach der zweiten Verurteilung entzieht die Aufsicht der Kanzlei die Lizenz.');

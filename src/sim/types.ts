@@ -452,8 +452,95 @@ export interface Boss {
   convictions: number;
 }
 
+// ---------- Phase 4: Karriere, Offshore, Medien, Privatleben ----------
+
+export type Difficulty = 'leicht' | 'normal' | 'hart';
+export type EndingKind = 'gut' | 'zwiespaeltig' | 'absturz';
+
+export interface Career {
+  /** 0 bis 4; im letzten Kapitel stehen die Enden offen */
+  chapter: number;
+  chapterStart: number;
+  stats: { mandates: number; turnarounds: number; bigTurnarounds: number; offshore: number };
+  /** gewähltes Ende */
+  ending: { id: string; day: number } | null;
+  /** nach einem Ende im offenen Spiel weiter */
+  open: boolean;
+  /** Enden, auf die schon per Mail hingewiesen wurde */
+  notified: string[];
+}
+
+export interface OffshoreOffer {
+  id: string;
+  client: string;
+  amount: number;
+  fee: number;
+  suspicion: number;
+  bank: string;
+  until: number;
+}
+
+export interface OffshoreTransfer {
+  id: string;
+  client: string;
+  amount: number;
+  fee: number;
+  bank: string;
+  day: number;
+  /** Briefkastenfirmen dazwischen: weniger Verdacht, mehr Mitwisser */
+  layers: number;
+  /** Verdacht, den der Transfer auslöst */
+  sus: number;
+  doneDay: number;
+  done: boolean;
+}
+
+export interface Offshore {
+  offers: OffshoreOffer[];
+  transfers: OffshoreTransfer[];
+  /** eigenes Nummernkonto, gehört nicht zum Fonds */
+  stash: number;
+  stashBank: string;
+  /** Banken, deren Unterlagen schon an die Presse gingen */
+  leaked: string[];
+  /** Tag des letzten Angebots */
+  lastOffer: number;
+}
+
+export type MediaKind = 'newsletter' | 'social' | 'zeitung' | 'tv';
+
+export interface Medium {
+  id: string;
+  kind: MediaKind;
+  name: string;
+  /** 0..100 */
+  reach: number;
+  /** 0..100 */
+  cred: number;
+  /** Tage mit gefärbten Berichten */
+  colored: number[];
+  readyDay: number;
+  paid: number;
+}
+
+export interface Life {
+  /** 0..100 */
+  stress: number;
+  /** Familienfrieden 0..100 */
+  family: number;
+  /** Interesse der Presse 0..100 */
+  press: number;
+  partner: string;
+  divorced: boolean;
+  properties: { id: string; paid: number; day: number }[];
+  /** bis zu diesem Tag nicht im Büro */
+  awayUntil: number;
+  collapses: number;
+  freeReadyDay: number;
+}
+
 export interface GameState {
-  version: 3;
+  version: 4;
   seed: number;
   /** Zustand des Zufallsgenerators */
   rng: number;
@@ -481,7 +568,7 @@ export interface GameState {
   /** Marktstimmung -1 (Panik) bis 1 (Euphorie) */
   sentiment: number;
   tutorial: Tutorial;
-  gameOver: { reason: 'bankrott' | 'anklage'; day: number } | null;
+  gameOver: { reason: 'bankrott' | 'anklage' | 'zusammenbruch'; day: number } | null;
   nextId: number;
   startCash: number;
   firm: Firm;
@@ -499,4 +586,9 @@ export interface GameState {
   ventures: Venture[];
   trial: Trial | null;
   boss: Boss;
+  difficulty: Difficulty;
+  career: Career;
+  offshore: Offshore;
+  media: Medium[];
+  life: Life;
 }

@@ -16,6 +16,9 @@ interface Effects {
   contacts?: number;
   rivalHostility?: number;
   tip?: number;
+  stress?: number;
+  family?: number;
+  press?: number;
 }
 
 interface Option {
@@ -34,6 +37,12 @@ interface Cond {
   minStaff?: number;
   minHits?: number;
   investors?: boolean;
+  /** nur mit Familie */
+  family?: boolean;
+  minStress?: number;
+  minPress?: number;
+  /** braucht ein eigenes Medium */
+  media?: boolean;
 }
 
 export interface Incident {
@@ -67,6 +76,10 @@ function fits(g: GameState, i: Incident): boolean {
   if (c.minStaff !== undefined && g.staff.length < c.minStaff) return false;
   if (c.minHits !== undefined && g.hits.length < c.minHits) return false;
   if (c.investors && !g.investors.some((x) => x.status === 'investiert')) return false;
+  if (c.family && g.life.divorced) return false;
+  if (c.minStress !== undefined && g.life.stress < c.minStress) return false;
+  if (c.minPress !== undefined && g.life.press < c.minPress) return false;
+  if (c.media && g.media.length === 0) return false;
   return true;
 }
 
@@ -111,6 +124,18 @@ function apply(g: GameState, fx: Effects): string[] {
       c.relationship = clamp(c.relationship + fx.contacts, 0, 100);
     }
     notes.push(fx.contacts > 0 ? 'Kontakte gestärkt' : 'Kontakte verärgert');
+  }
+  if (fx.stress) {
+    g.life.stress = clamp(g.life.stress + fx.stress, 0, 100);
+    notes.push(`Stress ${fx.stress > 0 ? '+' : ''}${fx.stress}`);
+  }
+  if (fx.family && !g.life.divorced) {
+    g.life.family = clamp(g.life.family + fx.family, 0, 100);
+    notes.push(`Familie ${fx.family > 0 ? '+' : ''}${fx.family}`);
+  }
+  if (fx.press) {
+    g.life.press = clamp(g.life.press + fx.press, 0, 100);
+    notes.push(`Presse ${fx.press > 0 ? '+' : ''}${fx.press}`);
   }
   if (fx.rivalHostility) for (const r of g.rivals) r.hostility = clamp(r.hostility + fx.rivalHostility, 0, 100);
   if (fx.tip) {

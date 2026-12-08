@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { formatShortDate } from '../../sim/calendar';
 import { STAGES, fundReturn, investorCapital, nav, nextStageRequirements, playerWealth, repLabel, stage, upgrade } from '../../sim/firm';
 import { bigMoney, money, pct } from '../../sim/format';
+import { diff } from '../../sim/difficulty';
 import { scale } from '../../sim/incidents';
+import { mediaCost } from '../../sim/media';
 import { PEACE_COST, RUMOR_COST, STYLE_INFO, league, makePeace, reportRival, spreadRumor, type RivalResult } from '../../sim/rivals';
 import { payroll } from '../../sim/staff';
 import { equity } from '../../sim/trading';
@@ -66,13 +68,13 @@ export function Firm() {
         <div><span>Geld der Investoren</span><strong>{bigMoney(investorCapital(g))}</strong><em>{g.investors.filter((i) => i.status === 'investiert').length} Investoren</em></div>
       </div>
       <p className="muted small">
-        Kosten pro Tag: Miete {money(st.rent)}, Gehälter {money(payroll(g))}. Alles läuft über den Fonds, also zahlen die Investoren anteilig mit.
+        Kosten pro Tag: Miete {money(st.rent * diff(g).rent)}, Gehälter {money(payroll(g))}{g.media.length > 0 && `, Medien ${money(mediaCost(g))}`}. Alles läuft über den Fonds, also zahlen die Investoren anteilig mit.
       </p>
 
       {req && next && (
         <>
           <h3>Nächste Stufe: {next.name}</h3>
-          <p className="muted small">{next.office} · Miete {money(next.rent)} am Tag · Platz für {next.staffCap} Leute</p>
+          <p className="muted small">{next.office} · Miete {money(next.rent * diff(g).rent)} am Tag · Platz für {next.staffCap} Leute</p>
           <ul className="reqs">
             {req.map((r) => (
               <li key={r.label} className={r.ok ? 'ok' : ''}>

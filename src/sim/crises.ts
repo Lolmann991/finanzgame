@@ -1,3 +1,4 @@
+import { diff } from './difficulty';
 import data from '../data/crises.json';
 import { addMail, addNews } from './log';
 import { clamp, intBetween, pick, rand, weighted } from './rng';
@@ -45,7 +46,7 @@ export function startCrisis(g: GameState, id?: string): void {
 export function dailyCrisis(g: GameState): void {
   const c = g.crisis;
   if (!c) {
-    if (g.day >= FIRST_DAY && rand(g) < CHANCE) startCrisis(g);
+    if (g.day >= FIRST_DAY && rand(g) < CHANCE * diff(g).crisis) startCrisis(g);
     return;
   }
   const def = crisisDef(c.id);

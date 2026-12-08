@@ -154,7 +154,7 @@ function CompanyDetail() {
           <dl>
             <dt>Börsenwert</dt><dd>{bigMoney(marketCap(c))}</dd>
             <dt>Gewinn je Aktie</dt><dd>{price(c.eps)}</dd>
-            <dt>KGV aktuell</dt><dd>{(c.price / c.eps).toFixed(1)}</dd>
+            <dt>KGV aktuell</dt><dd>{(c.price / c.eps).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</dd>
             <dt>Fairer Wert</dt>
             <dd>
               {c.analysis ? (
