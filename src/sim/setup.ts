@@ -6,7 +6,11 @@ import { scheduleEvent } from './events';
 import { closeDay, stepPrices } from './market';
 import { between } from './rng';
 import { growthMail, welcomeMail } from './tutorial';
-import type { Company, CompanyDef, ContactDef, GameState } from './types';
+import type { Company, CompanyDef, ContactDef, Difficulty, GameState } from './types';
+import { DIFFICULTY } from './difficulty';
+import { careerFromStage, newCareer } from './career';
+import { BANKS } from './offshore';
+import { PARTNER } from './life';
 import { APPOINTMENTS_PER_DAY } from './contacts';
 import { addProspect } from './investors';
 import { offerMandate } from './mandates';
@@ -23,16 +27,18 @@ const HISTORY_DAYS = 120;
 const FOUNDERS = ['Alex Harper', 'Sam Whitford', 'Jamie Calloway', 'Robin Ashby', 'Taylor Marsh', 'Drew Kensington'];
 const founder = (seed: number) => FOUNDERS[Math.abs(seed) % FOUNDERS.length];
 
-export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts: { tutorial?: boolean } = {}): GameState {
+export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts: { tutorial?: boolean; difficulty?: Difficulty } = {}): GameState {
+  const difficulty = opts.difficulty ?? 'normal';
+  const cash = DIFFICULTY[difficulty].cash;
   const g: GameState = {
-    version: 3,
+    version: 4,
     seed,
     rng: seed,
     day: 0,
     tick: 0,
     speed: 1,
     paused: true,
-    cash: START_CASH,
+    cash,
     positions: {},
     orders: [],
     trades: [],
@@ -51,9 +57,9 @@ export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts
     tutorial: { active: opts.tutorial ?? true, flags: {}, finished: false },
     gameOver: null,
     nextId: 0,
-    startCash: START_CASH,
+    startCash: cash,
     firm: { name: 'Harbor Point Capital', stage: 0, repPublic: 10, repShadow: 0, notified: 0 },
-    fund: { units: START_CASH, playerUnits: START_CASH, feesEarned: 0, mark: 1 },
+    fund: { units: cash, playerUnits: cash, feesEarned: 0, mark: 1 },
     staff: [],
     candidates: [],
     mandates: [],
@@ -66,6 +72,11 @@ export function newGame(seed: number = Math.floor(Math.random() * 2 ** 31), opts
     ventures: [],
     trial: null,
     boss: { name: founder(seed), generation: 1, convictions: 0 },
+    difficulty,
+    career: newCareer(),
+    offshore: newOffshore(),
+    media: [],
+    life: newLife(),
   };
 
   g.companies = [...(companies as CompanyDef[]), ...(instruments as CompanyDef[])].map((d) => makeCompany(g, d));
@@ -103,6 +114,14 @@ function makeCompany(g: GameState, d: CompanyDef): Company {
 export function migrate(g: GameState): GameState {
   const old = g as unknown as { version: number };
   // Felder aus Phase 3 zuerst, weil das Kapital jetzt auch Beteiligungen zählt
+  if (old.version < 4) {
+    // Phase-4-Felder zuerst, weil Kosten und Kapital sie schon lesen
+    g.difficulty = 'normal';
+    g.offshore = newOffshore();
+    g.media = [];
+    g.life = newLife();
+    g.career = newCareer(g.day);
+  }
   if (old.version < 3) {
     g.crisis = null;
     g.seenIncidents = [];
@@ -137,7 +156,23 @@ export function migrate(g: GameState): GameState {
     }
     createRivals(g);
     listVenture(g);
-    g.version = 3;
+    old.version = 3;
+  }
+  if (old.version === 3) {
+    g.difficulty = 'normal';
+    g.offshore = newOffshore();
+    g.media = [];
+    g.life = newLife();
+    g.career = careerFromStage(g);
+    g.version = 4;
   }
   return g;
+}
+
+function newOffshore() {
+  return { offers: [], transfers: [], stash: 0, stashBank: BANKS[0], leaked: [], lastOffer: -1 };
+}
+
+function newLife() {
+  return { stress: 10, family: 65, press: 0, partner: PARTNER, divorced: false, properties: [], awayUntil: 0, collapses: 0, freeReadyDay: 0 };
 }

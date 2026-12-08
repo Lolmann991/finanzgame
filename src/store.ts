@@ -2,10 +2,10 @@ import { create } from 'zustand';
 import { saveGame } from './save';
 import { newGame } from './sim/setup';
 import { advance } from './sim/tick';
-import type { GameState } from './sim/types';
+import type { Difficulty, GameState } from './sim/types';
 import { markTutorial, type TutorialFlag } from './sim/tutorial';
 
-export type AppId = 'market' | 'portfolio' | 'contacts' | 'mail' | 'news' | 'risk' | 'firm' | 'staff' | 'mandates' | 'investors' | 'deals' | 'tutorial';
+export type AppId = 'market' | 'portfolio' | 'contacts' | 'mail' | 'news' | 'risk' | 'firm' | 'staff' | 'mandates' | 'investors' | 'deals' | 'career' | 'media' | 'life' | 'offshore' | 'tutorial';
 
 export interface Win {
   id: AppId;
@@ -33,7 +33,7 @@ interface Store {
   lastSaved: number | null;
   saveNow: (silent?: boolean) => boolean;
   start: (g: GameState) => void;
-  newGame: () => void;
+  newGame: (difficulty?: Difficulty) => void;
   quit: () => void;
   step: () => void;
   act: <T>(fn: (g: GameState) => T) => T | undefined;
@@ -61,6 +61,10 @@ export const DEFAULT_POS: Record<AppId, { x: number; y: number }> = {
   mandates: { x: 140, y: 28 },
   investors: { x: 180, y: 44 },
   deals: { x: 120, y: 20 },
+  career: { x: 90, y: 18 },
+  media: { x: 150, y: 30 },
+  life: { x: 200, y: 40 },
+  offshore: { x: 230, y: 26 },
   tutorial: { x: -1, y: 16 },
 };
 
@@ -97,8 +101,8 @@ export const useStore = create<Store>((set, get) => ({
     get().saveNow();
   },
 
-  newGame: () => {
-    get().start(newGame());
+  newGame: (difficulty) => {
+    get().start(newGame(undefined, { difficulty }));
   },
 
   quit: () => {
@@ -110,7 +114,7 @@ export const useStore = create<Store>((set, get) => ({
   step: () => {
     const g = get().game;
     // Während eines Gesprächs steht die Zeit still.
-    if (!g || g.paused || g.gameOver || g.dialogue || g.trial?.pending) return;
+    if (!g || g.paused || g.gameOver || g.dialogue || g.trial?.pending || (g.career.ending && !g.career.open)) return;
     const r = advance(g);
     for (const m of r.messages) get().toast(m, !m.includes('nicht'));
     // Autosave: bei Tagesende, bei Spielende und viermal pro Spieltag

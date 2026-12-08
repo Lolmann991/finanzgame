@@ -246,6 +246,7 @@ function complete(g: GameState, m: Mandate): void {
   g.cash += fee;
   m.fee = fee;
   m.status = success ? 'erfolg' : 'gescheitert';
+  if (success) g.career.stats.mandates += 1;
   addMail(g, m.client, `Abschluss: ${MANDATE_INFO[m.kind].label}`, `${lines.join('\n\n')}\n\nÜberwiesen: ${fee.toLocaleString('de-DE')} $.`);
 }
 

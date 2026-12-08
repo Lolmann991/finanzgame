@@ -227,7 +227,7 @@ describe('Spielstände', () => {
     for (const k of ['crisis', 'seenIncidents', 'rivals', 'ventures', 'trial', 'boss']) delete (g as Record<string, unknown>)[k];
     (g as { version: number }).version = 2;
     const back = parseSave(JSON.stringify(g));
-    expect(back.version).toBe(3);
+    expect(back.version).toBe(4);
     expect(back.companies.filter((c) => c.asset)).toHaveLength(10);
     expect(company(back, 'gold').closes.length).toBeGreaterThan(100);
     expect(back.rivals).toHaveLength(3);

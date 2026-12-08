@@ -1,3 +1,4 @@
+import { diff } from './difficulty';
 import { addRep, power } from './firm';
 import { startTrial } from './justice';
 import { addMail } from './log';
@@ -30,7 +31,7 @@ export function levelOf(s: number): number {
 
 /** Erhöht oder senkt den Verdacht. Ein Anwalt im Team dämpft jeden Anstieg. */
 export function addSuspicion(g: GameState, amount: number): void {
-  if (amount > 0) amount *= 1 - 0.3 * Math.min(1, power(g, 'lawyer'));
+  if (amount > 0) amount *= (1 - 0.3 * Math.min(1, power(g, 'lawyer'))) * diff(g).suspicion;
   g.suspicion = clamp(g.suspicion + amount, 0, 100);
   updateLevel(g);
 }
@@ -89,7 +90,7 @@ export function checkInsiderTrading(g: GameState, ev: MarketEvent): number {
 export function decaySuspicion(g: GameState): void {
   if (g.trial) return;
   // Eine eigene Compliance-Abteilung räumt schneller auf.
-  g.suspicion = Math.max(0, g.suspicion - DAILY_DECAY - 0.6 * Math.min(1, power(g, 'compliance')));
+  g.suspicion = Math.max(0, g.suspicion - (DAILY_DECAY + 0.6 * Math.min(1, power(g, 'compliance'))) * diff(g).decay);
   g.suspicionLevel = levelOf(g.suspicion);
 }
 

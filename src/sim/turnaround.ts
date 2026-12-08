@@ -288,7 +288,8 @@ export function acceptExit(g: GameState, id: string): { ok: boolean; msg: string
   v.exitOffer = null;
   v.value = 0;
   let msg = `${v.name} ist verkauft für ${price.toLocaleString('de-DE')} $.`;
-  if (v.cooked && rand(g) < 0.35) {
+  const caught = v.cooked && rand(g) < 0.35;
+  if (caught) {
     const claw = Math.round(price * 0.5);
     g.cash -= claw;
     price -= claw;
@@ -297,7 +298,10 @@ export function acceptExit(g: GameState, id: string): { ok: boolean; msg: string
     addRep(g, -10);
     addMail(g, 'Anwälte des Käufers', `Bilanzbetrug bei ${v.name}`, `Die Bücher waren geschönt. Wir fordern ${claw.toLocaleString('de-DE')} $ zurück und haben die Staatsanwaltschaft informiert.`);
     msg += ' Doch der Käufer hat die geschönte Bilanz entdeckt.';
-  } else if (price > v.paid * 1.3) {
+  }
+  if (price > v.paid) g.career.stats.turnarounds += 1;
+  if (price > v.paid * 1.3) g.career.stats.bigTurnarounds += 1;
+  if (!caught && price > v.paid * 1.3) {
     addRep(g, 3);
     addNews(g, `Gelungener Turnaround: ${g.firm.name} verkauft ${v.name} mit kräftigem Gewinn.`, null, 1);
   }
