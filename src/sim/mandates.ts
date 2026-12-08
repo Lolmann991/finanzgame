@@ -1,6 +1,6 @@
 import people from '../data/people.json';
 import { scheduleEvent } from './events';
-import { ROLE_LABEL, addRep, hasRole, power } from './firm';
+import { addRep, hasRole, ownerCash, power, ROLE_LABEL } from './firm';
 import { addMail } from './log';
 import { company, stocks } from './market';
 import { between, intBetween, newId, pick, rand } from './rng';
@@ -33,9 +33,9 @@ export const MANDATE_INFO: Record<MandateKind, { label: string; requires: Role |
 
 /** Honorar-Grundwerte je Kanzleistufe */
 const FEES: Record<MandateKind, number[]> = {
-  beratung: [40_000, 110_000, 350_000, 1_200_000, 4_000_000],
-  sanierung: [30_000, 80_000, 250_000, 800_000, 2_500_000],
-  gutachten: [15_000, 30_000, 80_000, 250_000, 700_000],
+  beratung: [60_000, 150_000, 350_000, 1_200_000, 4_000_000],
+  sanierung: [45_000, 110_000, 250_000, 800_000, 2_500_000],
+  gutachten: [25_000, 45_000, 80_000, 250_000, 700_000],
   schatten: [90_000, 220_000, 650_000, 2_000_000, 6_000_000],
 };
 
@@ -243,7 +243,7 @@ function complete(g: GameState, m: Mandate): void {
   }
 
   fee = round(fee);
-  g.cash += fee;
+  ownerCash(g, fee);
   m.fee = fee;
   m.status = success ? 'erfolg' : 'gescheitert';
   if (success) g.career.stats.mandates += 1;
@@ -273,5 +273,5 @@ export function dailyMandates(g: GameState): void {
     if (g.day > m.dueDay) complete(g, m);
   }
   const open = g.mandates.filter((m) => m.status === 'angebot').length;
-  if (open < MAX_OFFERS && rand(g) < 0.08 + g.firm.repPublic / 400) offerMandate(g);
+  if (open < MAX_OFFERS && rand(g) < 0.12 + g.firm.repPublic / 400) offerMandate(g);
 }

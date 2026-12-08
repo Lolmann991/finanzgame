@@ -1,6 +1,7 @@
 import { diff } from './difficulty';
-import { power, stage } from './firm';
+import { ownerCash, power, stage } from './firm';
 import { mediaCost, mediaValue } from './media';
+import { optionsValue } from './options';
 import { addMail } from './log';
 import { company, marketCap } from './market';
 import { newId } from './rng';
@@ -39,7 +40,7 @@ export function grossExposure(g: GameState): number {
 export const holdingsValue = (g: GameState) => g.ventures.reduce((s, v) => (v.status === 'gekauft' ? s + v.value : s), 0) + mediaValue(g);
 
 /** Eigenkapital: Bargeld, Wertpapiere und Beteiligungen */
-export const equity = (g: GameState) => g.cash + positionValue(g) + holdingsValue(g);
+export const equity = (g: GameState) => g.cash + positionValue(g) + holdingsValue(g) + optionsValue(g);
 
 export function buyingPower(g: GameState): number {
   return Math.max(0, equity(g) * MAX_LEVERAGE - grossExposure(g));
@@ -164,7 +165,10 @@ export function checkMargin(g: GameState): boolean {
 
 /** Tageskosten: Büromiete je nach Kanzleistufe, Zinsen auf geliehenes Geld, Leihgebühr für Leerverkäufe. */
 export function dailyCosts(g: GameState): number {
-  let cost = stage(g).rent * diff(g).rent + mediaCost(g);
+  // Miete und Medien zahlt der Chef, Zinsen und Leihgebühren der Fonds.
+  const business = stage(g).rent * diff(g).rent + mediaCost(g);
+  ownerCash(g, -business);
+  let cost = 0;
   if (g.cash < 0) cost += -g.cash * 0.0003;
   for (const [id, p] of Object.entries(g.positions)) {
     const c = company(g, id);
@@ -173,5 +177,5 @@ export function dailyCosts(g: GameState): number {
     if (c.coupon) cost -= (p.qty * c.price * c.coupon) / 250;
   }
   g.cash -= cost;
-  return cost;
+  return cost + business;
 }

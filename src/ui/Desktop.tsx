@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { engine, sfx, useSettings, type Mood } from './audio';
+import { useModal } from './useModal';
+import { Help } from './apps/Help';
+import { Settings } from './apps/Settings';
 import { exportGame } from '../save';
 import { formatClock, formatDate } from '../sim/calendar';
 import { bigMoney, money, pct } from '../sim/format';
@@ -33,6 +37,7 @@ import { Tutorial } from './apps/Tutorial';
 import { Icon } from './Icon';
 import { Skyline } from './Skyline';
 import { Window } from './Window';
+import { Scene, type SceneKind } from './art/Scene';
 
 export const APPS: { id: AppId; title: string; key: string; w: number; h: number }[] = [
   { id: 'market', title: 'Börse', key: 'b', w: 900, h: 600 },
@@ -51,6 +56,8 @@ export const APPS: { id: AppId; title: string; key: string; w: number; h: number
   { id: 'life', title: 'Privatleben', key: 'l', w: 720, h: 640 },
   { id: 'career', title: 'Karriere', key: 'c', w: 680, h: 640 },
   { id: 'tutorial', title: 'Erste Woche', key: 'e', w: 340, h: 470 },
+  { id: 'settings', title: 'Einstellungen', key: 's', w: 520, h: 520 },
+  { id: 'help', title: 'Hilfe', key: 'h', w: 620, h: 620 },
 ];
 
 const CONTENT: Record<AppId, () => React.JSX.Element> = {
@@ -70,7 +77,42 @@ const CONTENT: Record<AppId, () => React.JSX.Element> = {
   life: Life,
   offshore: Offshore,
   tutorial: Tutorial,
+  settings: Settings,
+  help: Help,
 };
+
+/** Holt ein Fenster in den Tastaturfokus, sobald es gezeichnet ist. */
+function focusWindow(id: AppId | null) {
+  if (!id) return;
+  requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-win="${id}"]`)?.focus());
+}
+
+/** Musik und Klänge folgen dem Spielgeschehen. */
+function useAudioDirector(g: GameState) {
+  const crisis = !!g.crisis && g.day >= g.crisis.startDay && g.day < g.crisis.endDay;
+  const mood: Mood = g.trial || g.gameOver || g.suspicionLevel >= 2 || crisis ? 'tense' : 'calm';
+  const quiet = g.paused || !!g.dialogue;
+  useEffect(() => engine.setMood(mood), [mood]);
+  useEffect(() => engine.setPaused(quiet), [quiet]);
+  useEffect(() => () => {
+    engine.setMood('menu');
+    engine.setPaused(false);
+  }, []);
+  const unread = g.mails.filter((m) => !m.read).length;
+  const sig = { unread, level: g.suspicionLevel, stage: g.firm.stage, over: !!g.gameOver, ending: !!g.career.ending };
+  const prev = useRef(sig);
+  useEffect(() => {
+    const p = prev.current;
+    if (sig.over && !p.over) sfx('down');
+    else if (sig.ending && !p.ending) sfx('up');
+    else if (sig.stage > p.stage) sfx('up');
+    else if (sig.level > p.level) sfx('alarm');
+    else if (sig.unread > p.unread) sfx('mail');
+    prev.current = sig;
+  });
+}
+
+const Office3D = lazy(() => import('./office/Office3D'));
 
 export function Desktop() {
   const g = useGame();
@@ -81,6 +123,8 @@ export function Desktop() {
   const toggle = useStore((s) => s.toggle);
   const close = useStore((s) => s.close);
   const saveNow = useStore((s) => s.saveNow);
+  const view = useStore((s) => s.view);
+  const setView = useStore((s) => s.setView);
   const deskRef = useRef<HTMLDivElement>(null);
   const [deskW, setDeskW] = useState(1200);
 
@@ -115,15 +159,24 @@ export function Desktop() {
     };
   }, [saveNow]);
 
+  useAudioDirector(g);
+
+  // Wer anruft oder vor Gericht muss, holt dich an den Schreibtisch.
+  const urgent = !!(g.dialogue || g.trial?.pending || (g.career.ending && !g.career.open) || g.gameOver);
+  useEffect(() => {
+    if (urgent && view === 'office') setView('desktop');
+  }, [urgent, view, setView]);
+
   // Tastatursteuerung: Leertaste pausiert, 1–3 Tempo, Buchstaben öffnen Apps, Esc schließt.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const t = e.target as HTMLElement;
       if (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      // Im Gespräch gelten keine Kürzel.
+      // Im Gespräch, vor Gericht und am Spielende gelten keine Kürzel.
       const cur = useStore.getState().game;
-      if (cur?.dialogue || cur?.trial?.pending) return;
+      if (cur?.dialogue || cur?.trial?.pending || cur?.gameOver || (cur?.career.ending && !cur.career.open)) return;
+      const k = e.key.toLowerCase();
       if (e.key === ' ') {
         e.preventDefault();
         act((g) => (g.paused = !g.paused));
@@ -132,12 +185,33 @@ export function Desktop() {
           g.speed = [1, 2, 4][Number(e.key) - 1];
           g.paused = false;
         });
+      } else if ((e.key === 'z' || e.key === 'Z') && useStore.getState().view === 'desktop') {
+        useStore.getState().setView('office');
       } else if (e.key === 'Escape') {
         const top = [...useStore.getState().windows].sort((a, b) => b.z - a.z)[0];
-        if (top) close(top.id);
+        if (top) {
+          close(top.id);
+          const next = [...useStore.getState().windows].sort((a, b) => b.z - a.z)[0];
+          focusWindow(next?.id ?? null);
+        }
+      } else if (k === 'w' && useStore.getState().view === 'desktop') {
+        focusWindow(useStore.getState().cycle());
+      } else if (k === 'u') {
+        const s = useSettings.getState();
+        s.set({ muted: !s.muted });
+        useStore.getState().toast(s.muted ? 'Ton an.' : 'Ton aus.');
       } else {
-        const app = APPS.find((a) => a.key === e.key.toLowerCase());
-        if (app) toggle(app.id);
+        const app = APPS.find((a) => a.key === k);
+        if (app) {
+          if (useStore.getState().view === 'office') {
+            useStore.getState().setView('desktop');
+            useStore.getState().open(app.id);
+            focusWindow(app.id);
+          } else {
+            toggle(app.id);
+            if (useStore.getState().windows.some((w) => w.id === app.id)) focusWindow(app.id);
+          }
+        }
       }
     }
     window.addEventListener('keydown', onKey);
@@ -200,6 +274,11 @@ export function Desktop() {
         ))}
       </nav>
       <span className="sr-only">Eigenkapital {money(eq)}</span>
+      {view === 'office' && (
+        <Suspense fallback={<div className="office3d loading">Das Büro wird geladen …</div>}>
+          <Office3D />
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -210,7 +289,11 @@ function MenuBar() {
   const quit = useStore((s) => s.quit);
   const open = useStore((s) => s.open);
   const saveNow = useStore((s) => s.saveNow);
+  const setView = useStore((s) => s.setView);
+  const view = useStore((s) => s.view);
   const lastSaved = useStore((s) => s.lastSaved);
+  const muted = useSettings((s) => s.muted);
+  const setSound = useSettings((s) => s.set);
   const [menu, setMenu] = useState(false);
   const eq = equity(g);
   const change = fundReturn(g);
@@ -226,6 +309,8 @@ function MenuBar() {
           <div className="mb-menu" onMouseLeave={() => setMenu(false)}>
             <button onClick={() => { saveNow(); exportGame(g); setMenu(false); }}>Spielstand als Datei exportieren</button>
             <button onClick={() => { open('tutorial'); setMenu(false); }}>Aufgaben der ersten Woche</button>
+            <button onClick={() => { open('settings'); setMenu(false); }}>Einstellungen (S)</button>
+            <button onClick={() => { open('help'); setMenu(false); }}>Hilfe und Tastenkürzel (H)</button>
             <button onClick={() => { setMenu(false); quit(); }}>Speichern und zum Startbildschirm</button>
           </div>
         )}
@@ -250,6 +335,15 @@ function MenuBar() {
         <span className={change >= 0 ? 'up' : 'down'}>{pct(change)}</span>
       </div>
       <div className="mb-right">
+        <button className="mb-btn icon" onClick={() => setSound({ muted: !muted })} aria-pressed={!muted} aria-label={muted ? 'Ton einschalten (Taste U)' : 'Ton ausschalten (Taste U)'} title={muted ? 'Ton ist aus (Taste U)' : 'Ton ist an (Taste U)'}>
+          {muted ? '🔇' : '🔊'}
+        </button>
+        <button className="mb-btn icon" onClick={() => open('help')} aria-label="Hilfe und Tastenkürzel (Taste H)" title="Hilfe und Tastenkürzel (Taste H)">
+          ?
+        </button>
+        <button className={`mb-btn keep ${view === 'office' ? 'on' : ''}`} onClick={() => setView(view === 'office' ? 'desktop' : 'office')} title="Zwischen Büro und Bildschirm wechseln (Taste Z)">
+          {view === 'office' ? 'Bildschirm' : 'Büro'}
+        </button>
         <button className="mb-btn" onClick={() => saveNow(false)} title={lastSaved ? `Automatisch gespeichert um ${new Date(lastSaved).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}` : 'Im Browser speichern'}>
           Speichern
         </button>
@@ -309,6 +403,7 @@ function Ticker() {
 /** Welche Programme im Dock erscheinen */
 function visible(g: GameState, id: AppId): boolean {
   if (id === 'tutorial') return g.tutorial.active && !g.tutorial.finished;
+  if (id === 'settings' || id === 'help') return false;
   if (id === 'media') return mediaUnlocked(g);
   if (id === 'offshore') return offshoreUnlocked(g) || g.offshore.offers.length > 0 || g.offshore.transfers.length > 0 || g.offshore.stash > 0;
   return true;
@@ -335,9 +430,12 @@ function EndingScreen() {
   const newGame = useStore((s) => s.newGame);
   const quit = useStore((s) => s.quit);
   const e = ENDINGS.find((x) => x.id === g.career.ending!.id)!;
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, [e.id]);
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="end-title">
+    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="end-title" ref={ref}>
       <div className={`overlay-card ending-card ${e.kind}`}>
+        <Scene kind={e.id as SceneKind} />
         <p className={`kind ${e.kind}`}>{KIND_LABEL[e.kind]}</p>
         <h2 id="end-title">{e.title}</h2>
         <p>{e.text}</p>
@@ -360,9 +458,12 @@ function GameOver() {
   const quit = useStore((s) => s.quit);
   const a = ABSTURZ[g.gameOver?.reason ?? 'bankrott'];
   const text = g.gameOver?.reason === 'anklage' ? `${g.trial?.accused ?? g.boss.name} ist verurteilt. ${a.text}` : a.text;
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, [a.title]);
   return (
-    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="go-title">
+    <div className="overlay" role="dialog" aria-modal="true" aria-labelledby="go-title" ref={ref}>
       <div className="overlay-card ending-card absturz">
+        <Scene kind={g.gameOver?.reason === 'anklage' ? 'gericht' : 'absturz'} />
         <p className="kind absturz">{KIND_LABEL.absturz}</p>
         <h2 id="go-title">{a.title}</h2>
         <p>{text}</p>

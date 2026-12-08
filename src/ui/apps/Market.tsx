@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { analyse, analysisCost } from '../../sim/contacts';
 import { bigMoney, money, num, pct, price, quote } from '../../sim/format';
+import { OptionDesk } from './OptionDesk';
 import { assetOf, company, dayChange, isStock, marketCap } from '../../sim/market';
 import { buyingPower, execute, fee, placeOrder } from '../../sim/trading';
 import type { AssetClass, Company, OrderLabel, Sector } from '../../sim/types';
@@ -17,6 +18,7 @@ export const SECTOR_LABEL: Record<Sector, string> = {
   anleihen: 'Anleihen',
   rohstoffe: 'Rohstoffe',
   devisen: 'Devisen',
+  krypto: 'Krypto',
 };
 
 const GROUPS: { id: AssetClass; label: string }[] = [
@@ -24,9 +26,10 @@ const GROUPS: { id: AssetClass; label: string }[] = [
   { id: 'anleihe', label: 'Anleihen' },
   { id: 'rohstoff', label: 'Rohstoffe' },
   { id: 'waehrung', label: 'Währungen' },
+  { id: 'krypto', label: 'Krypto' },
 ];
 
-const UNIT_LABEL: Record<AssetClass, string> = { aktie: 'Aktien', anleihe: 'Stück', rohstoff: 'Einheiten', waehrung: 'Einheiten' };
+const UNIT_LABEL: Record<AssetClass, string> = { aktie: 'Aktien', anleihe: 'Stück', rohstoff: 'Einheiten', waehrung: 'Einheiten', krypto: 'Coins' };
 
 const px = (c: Company, v: number) => quote(v, c.decimals ?? 2);
 
@@ -41,7 +44,22 @@ export function Market() {
 
   return (
     <div className="market">
-      <ul className="quote-list" role="listbox" aria-label="Kurse">
+      <ul
+        className="quote-list"
+        role="listbox"
+        aria-label="Kurse (Pfeiltasten wechseln den Wert)"
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+          e.preventDefault();
+          const order = GROUPS.flatMap((grp) => g.companies.filter((x) => assetOf(x) === grp.id).map((x) => x.id));
+          const i = order.indexOf(sel);
+          const j = e.key === 'Home' ? 0 : e.key === 'End' ? order.length - 1 : Math.min(order.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)));
+          select(order[j]);
+          const el = e.currentTarget.querySelector<HTMLElement>(`[data-id="${order[j]}"]`);
+          el?.focus();
+          el?.scrollIntoView({ block: 'nearest' });
+        }}
+      >
         {GROUPS.map((grp) => (
           <li key={grp.id} role="presentation">
             <h4 className="q-group">{grp.label}</h4>
@@ -51,7 +69,7 @@ export function Market() {
                 const pos = g.positions[x.id];
                 return (
                   <li key={x.id} role="presentation">
-                    <button className={`quote ${x.id === sel ? 'sel' : ''}`} onClick={() => select(x.id)} role="option" aria-selected={x.id === sel}>
+                    <button className={`quote ${x.id === sel ? 'sel' : ''}`} onClick={() => select(x.id)} role="option" aria-selected={x.id === sel} data-id={x.id} tabIndex={x.id === sel ? 0 : -1}>
                       <span className="q-tk">{x.ticker}{pos && <i className={pos.qty > 0 ? 'held' : 'short'} title={pos.qty > 0 ? 'im Depot' : 'leerverkauft'} />}</span>
                       <span className="q-name">{x.name}</span>
                       <span className="q-px">{px(x, x.price)}</span>
@@ -233,6 +251,7 @@ function CompanyDetail() {
           )}
         </form>
       </div>
+      {stock && <OptionDesk companyId={c.id} />}
     </div>
   );
 }

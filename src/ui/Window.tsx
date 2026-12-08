@@ -38,7 +38,10 @@ export function Window({ win, title, width, height, deskWidth, children }: Props
       className="window"
       style={{ left: x, top: win.y, width: w, height: `min(${height}px, calc(100% - ${win.y + 8}px))`, zIndex: win.z }}
       onPointerDown={() => focus(win.id)}
+      onFocus={() => focus(win.id)}
       aria-label={title}
+      data-win={win.id}
+      tabIndex={-1}
     >
       <div className="titlebar" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp}>
         <button className="close" onClick={() => close(win.id)} aria-label={`${title} schließen`} />

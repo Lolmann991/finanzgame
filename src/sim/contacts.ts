@@ -1,4 +1,4 @@
-import { addRep, power } from './firm';
+import { addRep, ownerCash, power } from './firm';
 import { addMail } from './log';
 import { company, stocks } from './market';
 import { clamp, intBetween, newId, pick, rand } from './rng';
@@ -63,7 +63,7 @@ export function meet(g: GameState, id: string, activity: Activity): ContactResul
   if (g.appointmentsLeft <= 0) return { ok: false, msg: 'Heute sind keine Termine mehr frei.' };
   if (c.lastMet === g.day) return { ok: false, msg: `Du hast ${c.name} heute schon getroffen.` };
   if (g.cash < a.cost) return { ok: false, msg: 'Dafür fehlt das Geld.' };
-  g.cash -= a.cost;
+  ownerCash(g, -a.cost);
   g.appointmentsLeft -= 1;
   c.lastMet = g.day;
   const liked = c.likes === activity;
@@ -168,13 +168,13 @@ export function buyInfo(g: GameState, id: string): ContactResult {
   if (g.day - c.lastAsked < ASK_COOLDOWN) return { ok: false, msg: `Du hast ${c.name} gerade erst gefragt.` };
   if (g.cash < c.price) return { ok: false, msg: 'Dafür fehlt das Geld.' };
   c.lastAsked = g.day;
-  g.cash -= c.price;
+  ownerCash(g, -c.price);
   addSuspicion(g, 4 * (1.5 - c.discretion));
   addRep(g, 0, 1.5);
   const events = knownEvents(g, c);
   if (events.length === 0 || rand(g) > c.reliability) {
     if (events.length === 0 && rand(g) < 0.6) {
-      g.cash += c.price * 0.5;
+      ownerCash(g, c.price * 0.5);
       return { ok: false, msg: `${c.name} hat gerade nichts und gibt dir die Hälfte zurück. Die Zahlung bleibt trotzdem in den Büchern.` };
     }
     const tip = makeTip(g, c, null, true);
@@ -193,7 +193,7 @@ export const analysisCost = (g: GameState) => Math.round(ANALYSIS_COST * (1 - 0.
 export function analyse(g: GameState, companyId: string): ContactResult {
   const cost = analysisCost(g);
   if (g.cash < cost) return { ok: false, msg: 'Dafür fehlt das Geld.' };
-  g.cash -= cost;
+  ownerCash(g, -cost);
   const c = company(g, companyId);
   const noise = 1 + (rand(g) - 0.5) * 0.16 * (1 - 0.6 * Math.min(1, power(g, 'analyst')));
   c.analysis = { day: g.day, value: c.fair * noise };

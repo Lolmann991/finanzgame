@@ -1,10 +1,10 @@
 // Datentypen des Simulationskerns. Der Kern kennt keine Grafik:
 // alles hier ist reines JSON und lässt sich speichern und testen.
 
-export type Sector = 'energie' | 'pharma' | 'tech' | 'bau' | 'logistik' | 'handel' | 'anleihen' | 'rohstoffe' | 'devisen';
+export type Sector = 'energie' | 'pharma' | 'tech' | 'bau' | 'logistik' | 'handel' | 'anleihen' | 'rohstoffe' | 'devisen' | 'krypto';
 
 /** Art des Wertpapiers; Ereignisse, Tipps und Mandate betreffen nur Aktien. */
-export type AssetClass = 'aktie' | 'anleihe' | 'rohstoff' | 'waehrung';
+export type AssetClass = 'aktie' | 'anleihe' | 'rohstoff' | 'waehrung' | 'krypto';
 
 export type EventKind =
   | 'uebernahme'
@@ -150,6 +150,8 @@ export interface Trade {
   qty: number;
   price: number;
   reason: string;
+  /** Optionen: auffälliger als Aktien */
+  option?: boolean;
 }
 
 export interface Mail {
@@ -348,6 +350,8 @@ export interface Firm {
   repShadow: number;
   /** höchste Stufe, für die schon eine Aufstiegsnachricht kam */
   notified: number;
+  /** seit diesem Tag ist das eigene Kapital aufgebraucht */
+  brokeSince?: number;
 }
 
 // ---------- Phase 3: Krisen, Rivalen, Turnaround, Justiz ----------
@@ -539,8 +543,35 @@ export interface Life {
   freeReadyDay: number;
 }
 
+// ---------- Phase 5: Derivate, Büro ----------
+
+export type OptionType = 'call' | 'put';
+
+export interface OptionPos {
+  id: string;
+  companyId: string;
+  type: OptionType;
+  strike: number;
+  /** verfällt am Ende dieses Tages */
+  expiry: number;
+  /** Kontrakte zu je 100 Stück */
+  contracts: number;
+  /** gezahlte Prämie je Stück */
+  avg: number;
+}
+
+export type Device = 'laptop' | 'studio' | 'station';
+export type OfficeStyle = 'modern' | 'klassisch';
+
+export interface Office {
+  device: Device;
+  style: OfficeStyle;
+  /** gekaufte Einrichtung */
+  decor: string[];
+}
+
 export interface GameState {
-  version: 4;
+  version: 5;
   seed: number;
   /** Zustand des Zufallsgenerators */
   rng: number;
@@ -591,4 +622,6 @@ export interface GameState {
   offshore: Offshore;
   media: Medium[];
   life: Life;
+  options: OptionPos[];
+  office: Office;
 }

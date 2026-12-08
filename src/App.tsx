@@ -6,6 +6,7 @@ import type { Difficulty, GameState } from './sim/types';
 import { useStore } from './store';
 import { Desktop } from './ui/Desktop';
 import { Skyline } from './ui/Skyline';
+import { engine, useSettings } from './ui/audio';
 
 export function App() {
   const hasGame = useStore((s) => s.game !== null);
@@ -19,10 +20,20 @@ function StartScreen() {
   const [choosing, setChoosing] = useState(false);
   const start = useStore((s) => s.start);
   const newGame = useStore((s) => s.newGame);
+  const muted = useSettings((s) => s.muted);
+  const setSound = useSettings((s) => s.set);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     loadGame().then(setSaved);
+    engine.setMood('menu');
   }, []);
+
+  // Tastatur: Der erste Knopf hat den Fokus, sobald klar ist, ob ein Spielstand existiert.
+  useEffect(() => {
+    if (saved === undefined) return;
+    cardRef.current?.querySelector<HTMLElement>('.start-actions button:not([disabled])')?.focus({ preventScroll: true });
+  }, [saved, choosing]);
 
   async function onImport(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -37,7 +48,7 @@ function StartScreen() {
   return (
     <div className="start">
       <Skyline />
-      <div className="start-card">
+      <div className="start-card" ref={cardRef}>
         <h1>Finanzkanzlei</h1>
         <p className="start-sub">Börse, Einfluss und Insiderwissen in Manhattan</p>
         {choosing ? (
@@ -80,8 +91,11 @@ function StartScreen() {
           Alle Firmen, Personen und Behörden in diesem Spiel sind erfunden. Das Spiel handelt von Insiderhandel, Bestechung und
           Druck auf Menschen. Das ist in der Wirklichkeit illegal und wird im Spiel als solches behandelt.
         </p>
-        <p className="version">Version 0.4 · Phase 4: Karriere, Offshore, Medien</p>
+        <p className="version">Version 1.0 · Musik, volle Tastatursteuerung und Feinschliff</p>
       </div>
+      <button className="mb-btn icon start-sound" onClick={() => setSound({ muted: !muted })} aria-pressed={!muted} aria-label={muted ? 'Ton einschalten' : 'Ton ausschalten'} title={muted ? 'Ton ist aus' : 'Ton ist an'}>
+        {muted ? '🔇' : '🔊'}
+      </button>
     </div>
   );
 }

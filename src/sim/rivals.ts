@@ -1,5 +1,5 @@
 import { diff } from './difficulty';
-import { addRep } from './firm';
+import { addRep, ownerCash } from './firm';
 import { scale } from './incidents';
 import { addMail, addNews } from './log';
 import { applyImpact, company, stocks } from './market';
@@ -197,7 +197,7 @@ export function spreadRumor(g: GameState, id: string): RivalResult {
   if (no) return no;
   const cost = RUMOR_COST * scale(g);
   if (g.cash < cost) return { ok: false, msg: 'Dafür fehlt das Geld.' };
-  g.cash -= cost;
+  ownerCash(g, -cost);
   r.cooldown = g.day + COOLDOWN;
   r.rep = clamp(r.rep - 8, 0, 100);
   r.capital *= 0.97;
@@ -219,7 +219,7 @@ export function makePeace(g: GameState, id: string): RivalResult {
   if (no) return no;
   const cost = PEACE_COST * scale(g);
   if (g.cash < cost) return { ok: false, msg: 'Dafür fehlt das Geld.' };
-  g.cash -= cost;
+  ownerCash(g, -cost);
   r.cooldown = g.day + COOLDOWN;
   r.hostility = clamp(r.hostility - 25, 0, 100);
   addRep(g, 1);

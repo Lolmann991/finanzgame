@@ -1,4 +1,4 @@
-import { addRep } from './firm';
+import { addRep, ownerCash } from './firm';
 import { addMail, addNews } from './log';
 import { clamp, newId, pick, rand } from './rng';
 import { addSuspicion } from './suspicion';
@@ -94,7 +94,7 @@ export function acceptOffer(g: GameState, id: string, layers: number): { ok: boo
   layers = clamp(Math.round(layers), 0, MAX_LAYERS);
   const cost = layerCost(o, layers);
   if (g.cash < cost) return { ok: false, msg: 'Für die Briefkastenfirmen fehlt das Geld.' };
-  g.cash -= cost;
+  ownerCash(g, -cost);
   g.offshore.offers = g.offshore.offers.filter((x) => x.id !== id);
   g.offshore.transfers.unshift({
     id: newId(g, 'tr'),
@@ -166,7 +166,7 @@ export function dailyOffshore(g: GameState): void {
   for (const t of o.transfers) {
     if (!t.done && g.day >= t.doneDay) {
       t.done = true;
-      g.cash += t.fee;
+      ownerCash(g, t.fee);
       g.career.stats.offshore += 1;
       addSuspicion(g, t.sus);
       addMail(g, t.client, 'Angekommen', `Das Geld ist bei der ${t.bank}. ${t.fee.toLocaleString('de-DE')} $ für Sie, wie vereinbart.\n\nIch werde Sie weiterempfehlen. Diskret, versteht sich.`);

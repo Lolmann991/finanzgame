@@ -3,6 +3,7 @@ import { money } from '../../sim/format';
 import type { Activity } from '../../sim/types';
 import { useGame, useStore } from '../../store';
 import { SECTOR_LABEL } from './Market';
+import { Portrait } from '../art/Portrait';
 
 export function Contacts() {
   const g = useGame();
@@ -61,9 +62,12 @@ function ContactDetail() {
 
   return (
     <div className="pad contact-detail">
-      <header>
-        <h2>{c.name}</h2>
-        <p className="muted">{c.role} · {c.org}</p>
+      <header className="person-head">
+        <Portrait name={c.name} size={64} mood={c.relationship >= 70 ? 'smile' : c.relationship < 25 ? 'serious' : 'neutral'} />
+        <div>
+          <h2>{c.name}</h2>
+          <p className="muted">{c.role} · {c.org}</p>
+        </div>
       </header>
       <p>{c.bio}</p>
       <dl className="cfacts">

@@ -6,6 +6,7 @@ import { TRAITS, bonusAmount, fire, hire, payBonus, raiseSalary } from '../../si
 import type { Role } from '../../sim/types';
 import { useGame, useStore } from '../../store';
 import { useTalk } from '../Dialogue';
+import { Portrait } from '../art/Portrait';
 
 export function Staff() {
   const g = useGame();
@@ -35,7 +36,7 @@ export function Staff() {
           {g.staff.map((e) => (
             <article key={e.id} className={`person ${e.loyalty < 30 ? 'risk' : ''}`}>
               <header>
-                <span className="avatar" aria-hidden="true">{initials(e.name)}</span>
+                <Portrait name={e.name} size={40} mood={e.loyalty < 30 ? 'serious' : 'neutral'} />
                 <div>
                   <strong>{e.name}</strong>
                   <span className="muted small">{ROLE_LABEL[e.role]} · seit {formatShortDate(e.hiredDay)}</span>
@@ -82,7 +83,7 @@ export function Staff() {
           {candidates.map((c) => (
             <article key={c.id} className="person cand">
               <header>
-                <span className="avatar" aria-hidden="true">{initials(c.name)}</span>
+                <Portrait name={c.name} size={40} />
                 <div>
                   <strong>{c.name}</strong>
                   <span className="muted small">{ROLE_LABEL[c.role]} · bis {formatShortDate(c.untilDay)}</span>

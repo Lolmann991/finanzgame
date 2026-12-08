@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import { saveGame } from './save';
+import { maxWindows } from './sim/office';
 import { newGame } from './sim/setup';
 import { advance } from './sim/tick';
 import type { Difficulty, GameState } from './sim/types';
 import { markTutorial, type TutorialFlag } from './sim/tutorial';
+import { sfx, useSettings } from './ui/audio';
 
-export type AppId = 'market' | 'portfolio' | 'contacts' | 'mail' | 'news' | 'risk' | 'firm' | 'staff' | 'mandates' | 'investors' | 'deals' | 'career' | 'media' | 'life' | 'offshore' | 'tutorial';
+export type AppId = 'market' | 'portfolio' | 'contacts' | 'mail' | 'news' | 'risk' | 'firm' | 'staff' | 'mandates' | 'investors' | 'deals' | 'career' | 'media' | 'life' | 'offshore' | 'tutorial' | 'settings' | 'help';
 
 export interface Win {
   id: AppId;
@@ -26,6 +28,9 @@ interface Store {
   rev: number;
   windows: Win[];
   topZ: number;
+  /** Blick ins 3D-Büro oder auf den Bildschirm */
+  view: 'office' | 'desktop';
+  setView: (v: 'office' | 'desktop') => void;
   selectedCompany: string;
   selectedContact: string;
   selectedMail: string | null;
@@ -41,6 +46,8 @@ interface Store {
   close: (id: AppId) => void;
   toggle: (id: AppId) => void;
   focus: (id: AppId) => void;
+  /** Holt das unterste Fenster nach vorn (Taste W) und liefert es */
+  cycle: () => AppId | null;
   move: (id: AppId, x: number, y: number) => void;
   selectCompany: (id: string) => void;
   selectContact: (id: string) => void;
@@ -66,6 +73,8 @@ export const DEFAULT_POS: Record<AppId, { x: number; y: number }> = {
   life: { x: 200, y: 40 },
   offshore: { x: 230, y: 26 },
   tutorial: { x: -1, y: 16 },
+  settings: { x: 220, y: 40 },
+  help: { x: 180, y: 24 },
 };
 
 let toastId = 0;
@@ -75,6 +84,8 @@ export const useStore = create<Store>((set, get) => ({
   rev: 0,
   windows: [],
   topZ: 1,
+  view: 'office',
+  setView: (view) => set({ view }),
   selectedCompany: 'quillon',
   selectedContact: 'brennan',
   selectedMail: null,
@@ -97,7 +108,7 @@ export const useStore = create<Store>((set, get) => ({
           { id: 'tutorial', ...DEFAULT_POS.tutorial, z: 2 },
         ]
       : [{ id: 'market', ...DEFAULT_POS.market, z: 1 }];
-    set({ game: g, rev: get().rev + 1, windows, topZ: 3, selectedMail: g.mails[0]?.id ?? null });
+    set({ game: g, rev: get().rev + 1, windows, topZ: 3, selectedMail: g.mails[0]?.id ?? null, view: useSettings.getState().startView });
     get().saveNow();
   },
 
@@ -137,13 +148,25 @@ export const useStore = create<Store>((set, get) => ({
     if (w) {
       set({ windows: windows.map((x) => (x.id === id ? { ...x, z: topZ } : x)), topZ: topZ + 1 });
     } else {
-      set({ windows: [...windows, { id, ...DEFAULT_POS[id], z: topZ }], topZ: topZ + 1 });
+      // Auf einen kleinen Bildschirm passen nur wenige Programme: das älteste geht zu.
+      const g = get().game;
+      let rest = windows;
+      if (g && rest.length >= maxWindows(g)) {
+        const oldest = [...rest].sort((a, b) => a.z - b.z)[0];
+        rest = rest.filter((x) => x !== oldest);
+      }
+      set({ windows: [...rest, { id, ...DEFAULT_POS[id], z: topZ }], topZ: topZ + 1 });
+      sfx('open');
     }
     if (id === 'market') get().tutorial('market');
     if (id === 'risk') get().tutorial('risk');
   },
 
-  close: (id) => set({ windows: get().windows.filter((w) => w.id !== id) }),
+  close: (id) => {
+    if (!get().windows.some((w) => w.id === id)) return;
+    set({ windows: get().windows.filter((w) => w.id !== id) });
+    sfx('close');
+  },
 
   toggle: (id) => {
     const { windows, topZ } = get();
@@ -159,6 +182,14 @@ export const useStore = create<Store>((set, get) => ({
     set({ windows: windows.map((x) => (x.id === id ? { ...x, z: topZ } : x)), topZ: topZ + 1 });
   },
 
+  cycle: () => {
+    const { windows } = get();
+    if (windows.length === 0) return null;
+    const bottom = [...windows].sort((a, b) => a.z - b.z)[0];
+    get().focus(bottom.id);
+    return bottom.id;
+  },
+
   move: (id, x, y) => set({ windows: get().windows.map((w) => (w.id === id ? { ...w, x, y } : w)) }),
 
   selectCompany: (id) => set({ selectedCompany: id }),
@@ -168,6 +199,7 @@ export const useStore = create<Store>((set, get) => ({
   toast: (text, ok = true) => {
     const t = { id: ++toastId, text, ok };
     set({ toasts: [...get().toasts.slice(-3), t] });
+    sfx(ok ? 'ok' : 'bad');
     setTimeout(() => set({ toasts: get().toasts.filter((x) => x.id !== t.id) }), 4500);
   },
 

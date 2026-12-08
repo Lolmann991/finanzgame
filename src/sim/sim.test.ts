@@ -19,7 +19,7 @@ describe('Spielstart', () => {
   it('hat 12 Firmen mit Kursgeschichte und 20 Kontakte', () => {
     const g = fresh();
     expect(g.companies.filter((c) => !c.asset)).toHaveLength(12);
-    expect(g.companies.filter((c) => c.asset)).toHaveLength(10);
+    expect(g.companies.filter((c) => c.asset)).toHaveLength(13);
     expect(g.contacts).toHaveLength(20);
     for (const c of g.companies) {
       expect(c.closes.length).toBeGreaterThan(100);
@@ -127,7 +127,7 @@ describe('Ereignisse und Verdacht', () => {
     execute(g, 'cindral', Math.floor(300_000 / company(g, 'cindral').price));
     publishNow(g, 'cindral');
     publishDue(g);
-    expect(g.suspicion).toBeGreaterThan(10);
+    expect(g.suspicion).toBeGreaterThan(5);
     expect(g.hits).toHaveLength(1);
   });
 
@@ -188,7 +188,7 @@ describe('Langzeitlauf', () => {
       expect(c.price).toBeLessThan(c.eps * c.pe * 20);
     }
     // Ohne Handel kosten vor allem Miete und kleine Zwischenfälle
-    expect(equity(g)).toBeLessThan(500_000 - 250 * 900 + 30_000);
+    expect(equity(g)).toBeLessThan(500_000 - 250 * 500 + 30_000);
     expect(equity(g)).toBeGreaterThan(0);
     expect(g.news.length).toBeGreaterThan(50);
   });

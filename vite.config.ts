@@ -12,6 +12,8 @@ export default defineConfig({
   build: {
     outDir: '../docs',
     emptyOutDir: true,
+    // Three.js wird nur fürs Büro nachgeladen und ist allein gut 500 kB groß.
+    chunkSizeWarningLimit: 700,
   },
   test: {
     root: '.',

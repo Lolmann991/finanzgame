@@ -26,7 +26,7 @@ function hireRole(g: GameState, role: GameState['staff'][number]['role'], skill 
 describe('Kanzlei', () => {
   it('startet als Boutique mit Bewerbern und einem Interessenten', () => {
     const g = fresh();
-    expect(g.version).toBe(4);
+    expect(g.version).toBe(5);
     expect(g.firm.stage).toBe(0);
     expect(g.candidates.length).toBeGreaterThanOrEqual(3);
     expect(g.investors.filter((i) => i.status === 'interessent')).toHaveLength(1);
@@ -178,6 +178,7 @@ describe('Mandate', () => {
     acceptMandate(g, m.id);
     const ev = g.events.find((e) => e.id === m.eventId)!;
     const target = company(g, m.companyId!);
+    g.day += 1; // gehandelt wird erst nach der Annahme
     execute(g, target.id, Math.floor(200_000 / target.price));
     const withMandate = checkInsiderTrading(g, ev);
 
@@ -291,7 +292,7 @@ describe('Spielstände', () => {
     g.version = 1;
     (g as unknown as GameState).cash += 100_000;
     const back = parseSave(JSON.stringify(g));
-    expect(back.version).toBe(4);
+    expect(back.version).toBe(5);
     expect(back.firm.stage).toBe(0);
     expect(fundReturn(back)).toBeCloseTo(0.2, 2);
     expect(back.candidates.length).toBeGreaterThan(0);
@@ -307,5 +308,17 @@ describe('Spielstände', () => {
       hireRole(g, 'trader', 100);
     }
     expect(power(g, 'trader')).toBeLessThanOrEqual(1.5);
+  });
+});
+
+describe('Chinese Wall', () => {
+  it('wer am Tag der Annahme eine Position auflöst, gilt nicht als Insider', () => {
+    const g = fresh();
+    const m = offerMandate(g, 'beratung')!;
+    execute(g, m.companyId!, -Math.floor(200_000 / company(g, m.companyId!).price));
+    acceptMandate(g, m.id);
+    const ev = g.events.find((e) => e.id === m.eventId)!;
+    ev.impact = -Math.abs(ev.impact);
+    expect(checkInsiderTrading(g, ev)).toBe(0);
   });
 });

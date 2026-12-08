@@ -4,6 +4,7 @@ import { decide } from '../../sim/incidents';
 import { company } from '../../sim/market';
 import type { Mail as MailT } from '../../sim/types';
 import { useGame, useStore } from '../../store';
+import { Scene, incidentScene } from '../art/Scene';
 
 export function Mail() {
   const g = useGame();
@@ -36,6 +37,7 @@ export function Mail() {
       <article className="pad mail-body">
         {sel ? (
           <>
+            {sel.choice && incidentScene(sel.choice.incidentId) && <Scene kind={incidentScene(sel.choice.incidentId)!} />}
             <h2>{sel.subject}</h2>
             <p className="muted">Von {sel.from} · {formatShortDate(sel.day)}</p>
             {sel.body.split('\n\n').map((p, i) => (

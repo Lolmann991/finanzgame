@@ -4,7 +4,7 @@ Eine Wirtschaftssimulation im Browser: Du übernimmst eine kleine Finanzkanzlei 
 
 Spielen: https://lolmann991.github.io/finanzgame/
 
-## Stand: Phase 4, Karriere, Offshore, Medien
+## Stand: Version 1.0, alle sechs Phasen fertig
 
 Phase 1, Kern-Schleife:
 
@@ -46,7 +46,29 @@ Phase 4, Karriere, Offshore, Medien:
 - Schwierigkeit Leicht, Normal oder Hart beim Spielstart, später im Fenster Karriere umstellbar
 - Zehn neue Zwischenfälle rund um Familie, Presse und Medien
 
-Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I/T/G/O/L/C öffnen die Programme, Esc schließt das oberste Fenster.
+Phase 5, 3D-Büro und neue Märkte:
+
+- Chefbüro in 3D (Three.js): Blick vom Schreibtisch auf die Skyline, Tageszeit und Jahreszeit bestimmen das Licht, abends gehen die Fenster der Hochhäuser an. Klick auf den Bildschirm oder Enter zoomt an den Schreibtisch, die Taste Z oder „Büro“ in der Menüleiste zurück
+- Mit jeder Ausbaustufe zieht die Kanzlei höher: von der 4. Etage in der Pearl Street bis zur 78. Etage an der Park Avenue
+- Erfundene Arbeitsgeräte: Lumen Book 14 (drei Programme gleichzeitig), Lumen Studio 32 (sechs) und Lumen Trading Wall (drei Bildschirme mit Kursleiste, ohne Grenze)
+- Einrichtung modern oder klassisch, dazu Zimmerpflanze, Globus-Bar und Gemälde, die ein wenig Stress nehmen
+- Gezeichnete Porträts für Kontakte, Bewerber, Personal, Investoren und Rivalen, aus dem Namen abgeleitet
+- Standbilder für Ereignisse (Gala, Yacht, Presse, Familie, Durchsuchung, Gericht und mehr), den Prozess und alle Enden
+- Krypto: Quarkcoin, Halyard und Mooncat, deutlich wilder als Aktien, mit eigenen Krisen (Kryptowinter, Kryptofieber)
+- Optionen ab der Kanzlei: Calls und Puts auf Aktien mit 10, 30 oder 60 Tagen Laufzeit, bewertet nach Black-Scholes, Abrechnung in bar. Die Aufsicht wertet Optionen vor Meldungen als besonders verdächtig
+- Leistung: Three.js wird erst im Büro nachgeladen, gerendert wird nur bei Bewegung oder Änderung (etwa 50 Draw-Calls, 30.000 Dreiecke)
+
+Phase 6, Musik, Tastatur und Feinschliff:
+
+- Musik, die live im Browser entsteht (WebAudio, keine Audiodateien): ruhiger Groove am Handelstag, gedämpft in der Pause, düster bei Ermittlungen, Prozess oder Krise, eigene Stimmung im Startbildschirm
+- Klänge für Fenster, Meldungen, neue Mails, steigenden Verdacht, Aufstieg und Absturz
+- Einstellungen (Taste S): Lautstärke für Musik und Klänge, Ton an oder aus (Taste U), Ansicht beim Laden. Sie gelten für den Browser und stecken nicht im Spielstand
+- Hilfe (Taste H) mit allen Tastenkürzeln und den Grundregeln
+- Volle Tastatursteuerung: W wechselt zwischen offenen Fenstern, Tab bleibt in Gesprächen und im Gericht, Ziffern 1–9 wählen Antworten, Pfeiltasten blättern durch die Kursliste
+- Balancing: Miete, Gehälter, Medien und Honorare laufen über den eigenen Anteil am Fonds, Investoren tragen nur die Anlageergebnisse und zahlen 2 % Verwaltungsgebühr. Ist das eigene Kapital aufgebraucht, bleiben zehn Handelstage bis zum Bankrott. Ruf wächst langsamer, Investoren sind geduldiger, Mandate zahlen am Anfang mehr. Breit gestreute Käufe ohne Wissen gelten nicht mehr als Insiderhandel
+- Fehlerbehebung: Wer am Tag der Mandatsannahme eine Position auflöst, gilt nicht mehr als Insider; Medienberichte über nicht vorhandene Rivalen stürzen nicht mehr ab. Ein Zufallstest spielt sechs Partien mit wilden Aktionen und prüft auf ungültige Zahlen
+
+Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I/T/G/O/L/C/E öffnen die Programme, S die Einstellungen, H die Hilfe, U schaltet den Ton, W wechselt das Fenster, Esc schließt das oberste Fenster, Z wechselt zwischen Büro und Bildschirm.
 
 ## Entwickeln
 
@@ -54,7 +76,7 @@ Tastatur: Leertaste pausiert, 1–3 ändern das Tempo, B/D/K/M/N/R/F/P/A/I/T/G/O
 npm install
 npm run dev     # lokaler Server
 npm test        # Tests der Simulation
-npm run build   # baut nach dist/
+npm run build   # baut nach docs/
 ```
 
 Aufbau:
@@ -62,6 +84,8 @@ Aufbau:
 - `src/sim/` Simulationskern in reinem TypeScript, ohne Oberfläche und mit festem Zufallsstartwert testbar
 - `src/data/` Firmen, Kontakte, Ereignisse, Personen und Gesprächstexte als JSON
 - `src/ui/` Oberfläche in React: Desktop, Fenster und Programme im Monitor
+- `src/ui/office/` das 3D-Büro mit Three.js
+- `src/ui/art/` gezeichnete Porträts und Standbilder als SVG
 - `app/index.html` Einstiegsdatei für die Entwicklung
 - `docs/` das fertig gebaute Spiel, wird mit eingecheckt
 - `umfrage/` die Umfrage zu Konzept und Technik

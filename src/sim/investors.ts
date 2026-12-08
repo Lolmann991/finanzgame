@@ -12,7 +12,7 @@ export const PROFILES: Record<
     label: 'Vorsichtiger Familienunternehmer',
     minReturn: 0.06,
     wealth: [500_000, 3_000_000],
-    patience: 3,
+    patience: 4,
     likes: ['fakten'],
     dislikes: ['druck', 'bluff'],
     skepticism: 0.7,
@@ -22,7 +22,7 @@ export const PROFILES: Record<
     label: 'Immobilienmogul',
     minReturn: 0.12,
     wealth: [2_000_000, 20_000_000],
-    patience: 2,
+    patience: 3,
     likes: ['druck', 'charme'],
     dislikes: ['angebot'],
     skepticism: 0.4,
@@ -32,7 +32,7 @@ export const PROFILES: Record<
     label: 'Tech-Millionär',
     minReturn: 0.25,
     wealth: [1_000_000, 12_000_000],
-    patience: 1,
+    patience: 2,
     likes: ['bluff', 'charme'],
     dislikes: ['fakten'],
     skepticism: 0.25,
@@ -42,7 +42,7 @@ export const PROFILES: Record<
     label: 'Ölbaron',
     minReturn: 0.15,
     wealth: [3_000_000, 25_000_000],
-    patience: 2,
+    patience: 3,
     likes: ['fakten', 'druck'],
     dislikes: ['charme'],
     skepticism: 0.5,
@@ -52,13 +52,20 @@ export const PROFILES: Record<
 
 /** Erfolgsprovision auf Gewinne über dem Höchststand */
 export const PERFORMANCE_FEE = 0.2;
+/** Verwaltungsgebühr im Jahr auf das Kapital der Investoren, täglich abgerechnet */
+export const MANAGEMENT_FEE = 0.02;
+/** Größere Häuser ziehen größeres Geld an: Vermögen neuer Interessenten und Obergrenze je Investor */
+export const STAGE_WEALTH = [1, 2, 4, 8, 15];
+export const STAGE_CAP = [1, 1.5, 3, 6, 10];
+/** Nach einem Abzug kommt ein Investor frühestens nach so vielen Tagen wieder ins Gespräch */
+const COMEBACK_DAYS = 250;
 /** Abstand der Monatsberichte in Handelstagen */
 export const REPORT_DAYS = 20;
 const MAX_PROSPECTS = 3;
 
-/** Wie viel ein einzelner Investor höchstens anvertraut: 50.000 $ ohne Ruf, 20 Mio. $ bei vollem Ruf. */
+/** Wie viel ein einzelner Investor höchstens anvertraut: 50.000 $ ohne Ruf, 20 Mio. $ bei vollem Ruf, mal Größe der Kanzlei. */
 export function repCap(g: GameState): number {
-  return 50_000 * Math.pow(400, g.firm.repPublic / 100);
+  return 50_000 * Math.pow(400, g.firm.repPublic / 100) * (STAGE_CAP[g.firm.stage] ?? 1);
 }
 
 export function maxInvestment(g: GameState, inv: Investor): number {
@@ -77,7 +84,7 @@ export const investorValue = (g: GameState, inv: Investor) => inv.units * nav(g)
 export function addProspect(g: GameState, profile?: InvestorProfile): Investor | null {
   const used = new Set(g.investors.map((i) => i.name));
   const pool = people.investors.filter((p) => !used.has(p.name) && (!profile || p.profile === profile));
-  if (!pool.length) return null;
+  if (!pool.length) return comeback(g);
   const p = pool[Math.floor(rand(g) * pool.length)];
   const prof = PROFILES[p.profile as InvestorProfile];
   const inv: Investor = {
@@ -87,7 +94,7 @@ export function addProspect(g: GameState, profile?: InvestorProfile): Investor |
     bio: p.bio,
     minReturn: prof.minReturn,
     promised: prof.minReturn,
-    wealth: Math.round(between(g, prof.wealth[0], prof.wealth[1]) / 50_000) * 50_000,
+    wealth: Math.round((between(g, prof.wealth[0], prof.wealth[1]) * (STAGE_WEALTH[g.firm.stage] ?? 1)) / 50_000) * 50_000,
     status: 'interessent',
     units: 0,
     deposited: 0,
@@ -99,6 +106,24 @@ export function addProspect(g: GameState, profile?: InvestorProfile): Investor |
     retryDay: 0,
   };
   g.investors.push(inv);
+  return inv;
+}
+
+/** Wenn alle Namen vergeben sind: Ein früherer Investor gibt der Kanzlei eine neue Chance, mit dem Geld von heute. */
+function comeback(g: GameState): Investor | null {
+  const pool = g.investors.filter((i) => (i.status === 'abgezogen' || i.status === 'abgesagt') && g.day >= i.retryDay + COMEBACK_DAYS);
+  if (!pool.length) return null;
+  const inv = pool[Math.floor(rand(g) * pool.length)];
+  const prof = PROFILES[inv.profile];
+  inv.status = 'interessent';
+  inv.units = 0;
+  inv.deposited = 0;
+  inv.hwm = 0;
+  inv.trust = 45;
+  inv.patience = prof.patience;
+  inv.promised = prof.minReturn;
+  inv.wealth = Math.max(inv.wealth, Math.round((between(g, prof.wealth[0], prof.wealth[1]) * (STAGE_WEALTH[g.firm.stage] ?? 1)) / 50_000) * 50_000);
+  inv.retryDay = g.day;
   return inv;
 }
 
@@ -129,6 +154,7 @@ export function withdraw(g: GameState, inv: Investor, reason: string): number {
   g.fund.units -= inv.units;
   inv.units = 0;
   inv.status = 'abgezogen';
+  inv.retryDay = g.day;
   addMail(g, inv.name, 'Ich ziehe mein Kapital ab', `${reason}\n\nBitte überweisen Sie ${Math.round(amount).toLocaleString('de-DE')} $ umgehend zurück.\n\n${inv.name}`);
   return amount;
 }
@@ -152,7 +178,9 @@ export function report(g: GameState, inv: Investor): void {
   const days = g.day - inv.joinedDay;
   const ret = value / inv.deposited - 1;
   const expected = Math.pow(1 + inv.promised, days / 250) - 1;
-  const good = ret >= expected - 0.01;
+  // Kurzfristige Schwankung verzeiht man, auf Dauer zählt das Ergebnis.
+  const tolerance = 0.02 + 0.07 * Math.sqrt(Math.max(days, 1) / 250);
+  const good = ret >= expected - tolerance;
   const prof = PROFILES[inv.profile];
   const lines = [`Wert der Anlage: ${Math.round(value).toLocaleString('de-DE')} $ (${(ret * 100).toFixed(1)} % seit Einstieg, Ziel bis heute ${(expected * 100).toFixed(1)} %).`];
   if (feeText) lines.push(feeText);
@@ -160,7 +188,7 @@ export function report(g: GameState, inv: Investor): void {
   if (good) {
     inv.trust = clamp(inv.trust + 6, 0, 100);
     inv.patience = prof.patience;
-    addRep(g, 1);
+    addRep(g, 0.3);
     lines.push('Der Investor ist zufrieden.');
   } else {
     inv.trust = clamp(inv.trust - 8, 0, 100);
@@ -186,7 +214,7 @@ export function report(g: GameState, inv: Investor): void {
 
   if (inv.patience <= 0 || inv.trust < 20) {
     withdraw(g, inv, inv.trust < 20 ? 'Ich vertraue Ihnen nicht mehr.' : 'Die Rendite bleibt weit hinter dem zurück, was Sie versprochen haben.');
-    addRep(g, -3);
+    addRep(g, inv.trust < 20 ? -3 : -1);
     return;
   }
   // Zufriedene legen nach.
@@ -199,6 +227,15 @@ export function report(g: GameState, inv: Investor): void {
 }
 
 export function dailyInvestors(g: GameState): void {
+  // Verwaltungsgebühr: Anteile wandern vom Investor zum Chef
+  const n = nav(g);
+  for (const inv of g.investors) {
+    if (inv.status !== 'investiert' || inv.units <= 0 || n <= 0) continue;
+    const feeUnits = inv.units * (MANAGEMENT_FEE / 250);
+    inv.units -= feeUnits;
+    g.fund.playerUnits += feeUnits;
+    g.fund.feesEarned += feeUnits * n;
+  }
   for (const inv of g.investors) {
     if (inv.status === 'investiert' && g.day - inv.lastReportDay >= REPORT_DAYS) report(g, inv);
   }
