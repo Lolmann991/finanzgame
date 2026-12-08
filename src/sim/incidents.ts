@@ -1,5 +1,5 @@
 import data from '../data/incidents.json';
-import { addRep } from './firm';
+import { addRep, ownerCash } from './firm';
 import { addMail } from './log';
 import { scheduleEvent } from './events';
 import { clamp, pick, rand, weighted } from './rng';
@@ -100,7 +100,7 @@ function apply(g: GameState, fx: Effects): string[] {
   const notes: string[] = [];
   if (fx.cash) {
     const v = Math.round(fx.cash * scale(g));
-    g.cash += v;
+    ownerCash(g, v);
     notes.push(`${v > 0 ? '+' : '−'}${Math.abs(v).toLocaleString('de-DE')} $`);
   }
   if (fx.repPublic || fx.repShadow) addRep(g, fx.repPublic ?? 0, fx.repShadow ?? 0);

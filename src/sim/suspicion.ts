@@ -1,10 +1,11 @@
 import { diff } from './difficulty';
-import { addRep, power } from './firm';
+import { addRep, ownerCash, power } from './firm';
 import { startTrial } from './justice';
 import { addMail } from './log';
 import { mandateFor } from './mandates';
 import { staffWitness } from './staff';
 import { clamp } from './rng';
+import { equity } from './trading';
 import type { GameState, MarketEvent } from './types';
 
 export const LEVELS = [
@@ -60,22 +61,31 @@ function updateLevel(g: GameState): void {
  * Wird eine Nachricht veröffentlicht, prüft die Aufsicht, wer vorher passend gehandelt hat.
  * Je größer der Trade und je öfter man richtig lag, desto stärker steigt der Verdacht.
  */
+/** Ohne Tipp oder Mandat zählt ein Trade erst ab dieser Größe … */
+export const UNINFORMED_MIN = 50_000;
+/** … und ab diesem Anteil am verwalteten Kapital. */
+export const UNINFORMED_SHARE = 0.12;
+
 export function checkInsiderTrading(g: GameState, ev: MarketEvent): number {
   if (!ev.companyId) return 0;
   const dir = Math.sign(ev.impact);
+  // Wer über ein Mandat eingeweiht war, steht ganz oben auf der Liste.
+  const viaMandate = !!mandateFor(g, ev.id);
   let aligned = 0;
   for (const t of g.trades) {
     if (t.companyId !== ev.companyId) continue;
     if (t.day < ev.createdDay) break; // trades sind neueste zuerst
+    // Wer am Tag der Mandatsannahme eine Position auflöst, vermeidet einen Konflikt und handelt nicht mit Wissen.
+    if (viaMandate && t.day === ev.createdDay) continue;
     if (Math.sign(t.qty) === dir) aligned += Math.abs(t.qty * t.price) * (t.option ? 1.5 : 1);
   }
   if (aligned < 10000) return 0;
   const hadTip = g.tips.some((t) => t.eventId === ev.id);
-  // Wer über ein Mandat eingeweiht war, steht ganz oben auf der Liste.
-  const viaMandate = !!mandateFor(g, ev.id);
+  // Ohne erkennbare Quelle fallen nur große, gezielte Wetten auf, keine breit gestreuten Käufe.
+  if (!hadTip && !viaMandate && aligned < Math.max(UNINFORMED_MIN, equity(g) * UNINFORMED_SHARE)) return 0;
   const recentHits = g.hits.filter((h) => g.day - h.day <= 20).length;
   const base = 3 + 10 * Math.log10(aligned / 10000);
-  const amount = Math.min(45, base * (viaMandate ? 2.2 : hadTip ? 1.6 : 0.7) + recentHits * 4);
+  const amount = Math.min(45, base * (viaMandate ? 2.2 : hadTip ? 1.6 : 0.5) + recentHits * 4);
   const reason = viaMandate ? `Handel trotz eigenem Mandat vor „${ev.headline}“` : `Trades vor der Meldung „${ev.headline}“`;
   g.hits.unshift({ day: g.day, companyId: ev.companyId, amount, reason });
   if (hadTip || viaMandate) {
@@ -101,7 +111,7 @@ export function hireLawyer(g: GameState): { ok: boolean; msg: string } {
   if (g.day < g.lawyerReadyDay) return { ok: false, msg: `Die Anwälte sind erst wieder ab Tag ${g.lawyerReadyDay + 1} verfügbar.` };
   const cost = lawyerCost(g);
   if (g.cash < cost) return { ok: false, msg: 'Nicht genug Geld für die Anwälte.' };
-  g.cash -= cost;
+  ownerCash(g, -cost);
   g.lawyerReadyDay = g.day + LAWYER_COOLDOWN;
   g.suspicion = Math.max(0, g.suspicion - LAWYER_RELIEF);
   g.suspicionLevel = levelOf(g.suspicion);

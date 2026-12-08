@@ -88,7 +88,7 @@ export function Career() {
               <span className="kind absturz">{KIND_LABEL.absturz}</span>
             </header>
             <p className="small muted">
-              {id === 'bankrott' ? 'Wenn das Kapital aufgebraucht ist.' : id === 'anklage' ? 'Nach der zweiten Verurteilung.' : 'Nach dem dritten Zusammenbruch durch Stress.'}
+              {id === 'bankrott' ? 'Wenn dein eigenes Kapital zehn Tage lang aufgebraucht ist oder ein Margin Call alles vernichtet.' : id === 'anklage' ? 'Nach der zweiten Verurteilung.' : 'Nach dem dritten Zusammenbruch durch Stress.'}
             </p>
           </article>
         ))}

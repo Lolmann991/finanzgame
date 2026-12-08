@@ -137,7 +137,7 @@ export const ENDINGS: Ending[] = [
 ];
 
 export const ABSTURZ: Record<string, { title: string; text: string }> = {
-  bankrott: { title: 'Bankrott', text: 'Das Kapital ist aufgezehrt. Die Bank schließt die Konten, die Investoren klagen, die Kanzlei ist am Ende.' },
+  bankrott: { title: 'Bankrott', text: 'Dein eigenes Kapital ist aufgezehrt. Die Bank schließt die Konten, die Investoren klagen, die Kanzlei ist am Ende.' },
   anklage: { title: 'Lizenz entzogen', text: 'Nach der zweiten Verurteilung im Haus entzieht die Aufsicht der Kanzlei die Lizenz. Die Türen bleiben zu.' },
   zusammenbruch: { title: 'Ausgebrannt', text: 'Der dritte Zusammenbruch. Die Ärzte verbieten dir jede Arbeit. Die Kanzlei wird abgewickelt, ohne dich.' },
 };

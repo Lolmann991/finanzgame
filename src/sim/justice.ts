@@ -1,4 +1,4 @@
-import { addRep, nav, playerWealth, power } from './firm';
+import { addRep, nav, ownerCash, playerWealth, power } from './firm';
 import { scale } from './incidents';
 import { withdraw } from './investors';
 import { addMail, addNews } from './log';
@@ -74,7 +74,7 @@ export function chooseDefense(g: GameState, o: TrialOption): void {
   const day = `Tag ${t.hearing + 1}: `;
   switch (o) {
     case 'verteidigung':
-      g.cash -= defenseCost(g);
+      ownerCash(g, -defenseCost(g));
       t.defense = clamp(t.defense + 15, 0, 100);
       t.log.push(day + 'Die Staranwälte zerpflücken die Zeugen der Anklage.');
       break;
@@ -130,7 +130,7 @@ function verdict(g: GameState, v: 'freispruch' | 'vergleich' | 'schuldig'): void
   }
   if (v === 'vergleich') {
     const fine = Math.round(Math.max(0, equity(g)) * 0.25);
-    g.cash -= fine;
+    ownerCash(g, -fine);
     g.suspicion = 45;
     addRep(g, -12);
     addNews(g, `${g.firm.name} zahlt ${fine.toLocaleString('de-DE')} $ im Vergleich mit der Staatsanwaltschaft.`, null, -1);
@@ -153,7 +153,7 @@ function succession(g: GameState): void {
   const t = g.trial!;
   const old = g.boss.name;
   const fine = Math.round(Math.max(0, playerWealth(g)) * 0.4);
-  g.cash -= fine;
+  ownerCash(g, -fine);
   g.fund.playerUnits = Math.max(0, g.fund.playerUnits - fine / Math.max(0.01, nav(g)));
   const name = pick(g, SUCCESSORS.filter((n) => n !== old));
   g.boss = { name, generation: g.boss.generation + 1, convictions: g.boss.convictions };

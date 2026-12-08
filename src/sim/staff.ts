@@ -1,5 +1,5 @@
 import people from '../data/people.json';
-import { ROLE_LABEL, addRep, stage } from './firm';
+import { addRep, ownerCash, ROLE_LABEL, stage } from './firm';
 import { addMail } from './log';
 import { between, clamp, intBetween, newId, pick, rand } from './rng';
 import { addSuspicion } from './suspicion';
@@ -111,7 +111,7 @@ export function hire(g: GameState, candidateId: string, salary?: number, loyalty
 export function fire(g: GameState, id: string): { ok: boolean; msg: string } {
   const e = employee(g, id);
   const severance = e.salary * 20;
-  g.cash -= severance;
+  ownerCash(g, -severance);
   g.staff = g.staff.filter((x) => x.id !== id);
   for (const o of g.staff) o.loyalty = clamp(o.loyalty - 4, 0, 100);
   let extra = '';
@@ -130,7 +130,7 @@ export function payBonus(g: GameState, id: string): { ok: boolean; msg: string }
   const e = employee(g, id);
   const amount = bonusAmount(e);
   if (g.cash < amount) return { ok: false, msg: 'Dafür fehlt das Geld.' };
-  g.cash -= amount;
+  ownerCash(g, -amount);
   const recent = g.day - e.lastBonusDay < 10 && e.lastBonusDay !== e.hiredDay;
   const gain = (e.trait === 'gierig' || e.trait === 'ehrgeizig' ? 22 : 15) * (recent ? 0.4 : 1);
   e.loyalty = clamp(e.loyalty + gain, 0, 100);
@@ -174,7 +174,7 @@ export function dailyStaff(g: GameState): number {
     }
     if (e.loyalty < 20 && rand(g) < 0.12) leaving.push(e);
   }
-  g.cash -= payroll;
+  ownerCash(g, -payroll);
 
   for (const e of leaving) {
     g.staff = g.staff.filter((x) => x.id !== e.id);

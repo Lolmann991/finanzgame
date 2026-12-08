@@ -1,4 +1,4 @@
-import { addRep } from './firm';
+import { addRep, ownerCash } from './firm';
 import { addMail, addNews } from './log';
 import { applyImpact, company } from './market';
 import { clamp, newId, rand } from './rng';
@@ -171,7 +171,9 @@ export function publish(g: GameState, id: string, a: MediaAction, target?: strin
       break;
     }
     case 'image': {
-      const gain = 1 + (m.reach / 20) * (m.cred / 100);
+      // Wer ständig über sich selbst berichtet, wirkt bald wie Werbung.
+      const recent = m.colored.filter((x) => g.day - x <= 30).length;
+      const gain = (0.6 + (m.reach / 25) * (m.cred / 100)) / (1 + recent * 0.5);
       addRep(g, gain);
       msg = `Das Porträt kommt gut an. Ruf +${gain.toLocaleString('de-DE', { maximumFractionDigits: 1 })}.`;
       break;
@@ -183,12 +185,12 @@ export function publish(g: GameState, id: string, a: MediaAction, target?: strin
       break;
     }
     case 'serious':
-      g.cash -= cost;
+      ownerCash(g, -cost);
       m.cred = clamp(m.cred + 8, 0, 100);
       msg = `Eine aufwendige Recherche. Glaubwürdigkeit von ${m.name} steigt.`;
       break;
     case 'marketing': {
-      g.cash -= cost;
+      ownerCash(g, -cost);
       const cap = Math.min(100, MEDIA[m.kind].reach * 1.8);
       m.reach = clamp(m.reach + 4, 0, cap);
       msg = `${m.name} erreicht mehr Menschen.`;

@@ -1,4 +1,4 @@
-import { STAGES } from './firm';
+import { ownerCash, STAGES } from './firm';
 import type { Device, GameState, OfficeStyle } from './types';
 
 // Das Chefbüro: Arbeitsgerät, Einrichtung und Etage. Das Gerät bestimmt, wie viele Programme gleichzeitig offen sein können.
@@ -55,7 +55,7 @@ export function buyDevice(g: GameState, d: Device): { ok: boolean; msg: string }
   if (DEVICE_ORDER.indexOf(d) <= DEVICE_ORDER.indexOf(g.office.device)) return { ok: false, msg: 'Das hast du schon oder etwas Besseres.' };
   if (g.firm.stage < def.minStage) return { ok: false, msg: `Erst ab ${STAGES[def.minStage].name}.` };
   if (g.cash < def.price) return { ok: false, msg: 'Dafür fehlt das Bargeld.' };
-  g.cash -= def.price;
+  ownerCash(g, -def.price);
   g.office.device = d;
   return { ok: true, msg: `${def.name} steht auf dem Schreibtisch. Jetzt passen ${def.windows === 12 ? 'beliebig viele' : def.windows} Programme auf den Bildschirm.` };
 }
@@ -64,7 +64,7 @@ export function setStyle(g: GameState, s: OfficeStyle): { ok: boolean; msg: stri
   if (g.office.style === s) return { ok: false, msg: 'So ist das Büro schon eingerichtet.' };
   const cost = restyleCost(g);
   if (g.cash < cost) return { ok: false, msg: 'Dafür fehlt das Bargeld.' };
-  g.cash -= cost;
+  ownerCash(g, -cost);
   g.office.style = s;
   return { ok: true, msg: `Das Büro ist jetzt ${STYLES[s].label.toLowerCase()} eingerichtet.` };
 }
@@ -74,7 +74,7 @@ export function buyDecor(g: GameState, id: string): { ok: boolean; msg: string }
   if (!d) return { ok: false, msg: 'Gibt es nicht.' };
   if (g.office.decor.includes(id)) return { ok: false, msg: 'Steht schon im Büro.' };
   if (g.cash < d.price) return { ok: false, msg: 'Dafür fehlt das Bargeld.' };
-  g.cash -= d.price;
+  ownerCash(g, -d.price);
   g.office.decor.push(id);
   return { ok: true, msg: `${d.label} gekauft.` };
 }

@@ -1,7 +1,7 @@
 import { formatShortDate } from '../../sim/calendar';
 import { nav } from '../../sim/firm';
 import { bigMoney, pct } from '../../sim/format';
-import { PROFILES, REPORT_DAYS, investorValue, maxInvestment, repCap } from '../../sim/investors';
+import { MANAGEMENT_FEE, PROFILES, REPORT_DAYS, investorValue, maxInvestment, repCap } from '../../sim/investors';
 import { useGame } from '../../store';
 import { useTalk } from '../Dialogue';
 import { Portrait } from '../art/Portrait';
@@ -18,7 +18,7 @@ export function Investors() {
     <div className="pad investors">
       <h2>Investoren</h2>
       <p className="muted small">
-        Fremdes Geld vergrößert den Fonds. Du bekommst 20 % auf jeden Gewinn über dem bisherigen Höchststand. Liefert der Fonds nicht, was du
+        Fremdes Geld vergrößert den Fonds. Du bekommst 20 % auf jeden Gewinn über dem bisherigen Höchststand und 2 % Verwaltungsgebühr im Jahr. Liefert der Fonds nicht, was du
         versprochen hast, ziehen die Leute ihr Geld ab. Bei deinem Ruf vertraut dir ein Investor höchstens <strong>{bigMoney(repCap(g))}</strong> an.
       </p>
 
@@ -105,7 +105,7 @@ export function Investors() {
           </table>
         </div>
       )}
-      <p className="muted small">Anteilswert heute {n.toFixed(3)} $ · Monatsberichte alle {REPORT_DAYS} Handelstage, dabei wird die Provision fällig.</p>
+      <p className="muted small">Anteilswert heute {n.toFixed(3)} $ · Monatsberichte alle {REPORT_DAYS} Handelstage, dabei wird die Provision fällig. Dazu kommt täglich eine Verwaltungsgebühr von {Math.round(MANAGEMENT_FEE * 100)} % im Jahr.</p>
 
       {former.length > 0 && (
         <>

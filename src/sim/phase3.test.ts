@@ -21,7 +21,7 @@ describe('Neue Märkte', () => {
     execute(g, 'ust10', 1000);
     const cash = g.cash;
     dailyCosts(g);
-    const rent = 900;
+    const rent = 500;
     expect(g.cash - (cash - rent)).toBeCloseTo((1000 * b.price * 0.04) / 250, 1);
   });
 

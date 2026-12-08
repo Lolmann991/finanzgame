@@ -178,6 +178,7 @@ describe('Mandate', () => {
     acceptMandate(g, m.id);
     const ev = g.events.find((e) => e.id === m.eventId)!;
     const target = company(g, m.companyId!);
+    g.day += 1; // gehandelt wird erst nach der Annahme
     execute(g, target.id, Math.floor(200_000 / target.price));
     const withMandate = checkInsiderTrading(g, ev);
 
@@ -307,5 +308,17 @@ describe('Spielstände', () => {
       hireRole(g, 'trader', 100);
     }
     expect(power(g, 'trader')).toBeLessThanOrEqual(1.5);
+  });
+});
+
+describe('Chinese Wall', () => {
+  it('wer am Tag der Annahme eine Position auflöst, gilt nicht als Insider', () => {
+    const g = fresh();
+    const m = offerMandate(g, 'beratung')!;
+    execute(g, m.companyId!, -Math.floor(200_000 / company(g, m.companyId!).price));
+    acceptMandate(g, m.id);
+    const ev = g.events.find((e) => e.id === m.eventId)!;
+    ev.impact = -Math.abs(ev.impact);
+    expect(checkInsiderTrading(g, ev)).toBe(0);
   });
 });

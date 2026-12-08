@@ -69,7 +69,7 @@ export function Firm() {
         <div><span>Geld der Investoren</span><strong>{bigMoney(investorCapital(g))}</strong><em>{g.investors.filter((i) => i.status === 'investiert').length} Investoren</em></div>
       </div>
       <p className="muted small">
-        Kosten pro Tag: Miete {money(st.rent * diff(g).rent)}, Gehälter {money(payroll(g))}{g.media.length > 0 && `, Medien ${money(mediaCost(g))}`}. Alles läuft über den Fonds, also zahlen die Investoren anteilig mit.
+        Kosten pro Tag: Miete {money(st.rent * diff(g).rent)}, Gehälter {money(payroll(g))}{g.media.length > 0 && `, Medien ${money(mediaCost(g))}`}. Diese Kosten und alle Honorare laufen über deinen eigenen Anteil am Fonds. Die Investoren tragen nur Gewinne und Verluste aus Anlagen.
       </p>
 
       {req && next && (

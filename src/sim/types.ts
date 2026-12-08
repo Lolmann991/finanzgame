@@ -350,6 +350,8 @@ export interface Firm {
   repShadow: number;
   /** höchste Stufe, für die schon eine Aufstiegsnachricht kam */
   notified: number;
+  /** seit diesem Tag ist das eigene Kapital aufgebraucht */
+  brokeSince?: number;
 }
 
 // ---------- Phase 3: Krisen, Rivalen, Turnaround, Justiz ----------
